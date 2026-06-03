@@ -13,7 +13,7 @@ export const getSignedDownload = createServerFn({ method: "POST" })
 
     const { data: order } = await supabase.from("orders").select("*").eq("id", data.order_id).maybeSingle();
     if (!order || order.user_id !== userId) throw new Error("Order not found");
-    if (order.status !== "completed") throw new Error("Order not yet approved");
+    if (order.status !== "approved") throw new Error("Order not yet approved");
 
     const { data: file } = await supabaseAdmin
       .from("product_files")

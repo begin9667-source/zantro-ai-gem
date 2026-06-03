@@ -11,14 +11,6 @@ const VerifyInput = z.object({
   account_number: z.string().optional(),
 });
 
-type AiVerdict = {
-  decision: "approved" | "rejected" | "needs_review";
-  confidence: number;
-  extracted: Record<string, unknown>;
-  reason: string;
-  flags: string[];
-};
-
 export const verifyPaymentScreenshot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => VerifyInput.parse(d))
@@ -27,40 +19,36 @@ export const verifyPaymentScreenshot = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Confirm order belongs to user
     const { data: order } = await supabase.from("orders").select("*").eq("id", data.order_id).maybeSingle();
     if (!order || order.user_id !== userId) throw new Error("Order not found");
 
-    // Sign URL for AI to inspect screenshot
     const { data: signed, error: signErr } = await supabaseAdmin.storage
       .from("screenshots")
       .createSignedUrl(data.screenshot_path, 600);
     if (signErr || !signed?.signedUrl) throw new Error("Screenshot unavailable");
 
     const apiKey = process.env.LOVABLE_API_KEY;
-    let verdict: AiVerdict = {
-      decision: "needs_review",
-      confidence: 0,
-      extracted: {},
-      reason: "AI unavailable",
-      flags: [],
-    };
+    let decision: "approved" | "rejected" | "needs_review" = "needs_review";
+    let confidence = 0;
+    let extracted: Record<string, unknown> = {};
+    let reason = "AI unavailable";
+    let flags: string[] = [];
 
     if (apiKey) {
       const prompt = `You are a payment screenshot verifier for a Myanmar digital marketplace.
-Analyze this payment screenshot for a ${data.method.toUpperCase()} mobile transfer.
+Analyze this ${data.method.toUpperCase()} mobile-transfer screenshot.
 
 Expected:
-- Amount: ${data.expected_amount} MMK (Myanmar Kyat)
-- Account receiver number: ${data.account_number ?? "Zantro Digital account"}
+- Amount: ${data.expected_amount} MMK
+- Receiver: ${data.account_number ?? "Zantro Digital"}
 - Method: ${data.method}
 
 Extract: amount_paid, sender_name, sender_phone, receiver_account, transaction_id, paid_at_text.
-Detect tampering, mismatched amount, wrong receiver, obvious fakes, duplicated transaction ids.
+Flag tampering, mismatched amount/receiver, obvious fakes, duplicate transaction ids.
 
 Respond ONLY in strict JSON:
-{"decision":"approved"|"rejected"|"needs_review","confidence":0..1,"extracted":{...},"reason":"...","flags":["..."]}
-Approve only if amount matches exactly and receiver matches.`;
+{"decision":"approved"|"rejected"|"needs_review","confidence":0..1,"extracted":{...},"reason":"...","flags":["..."]}.
+Approve ONLY if amount matches exactly and receiver looks correct.`;
 
       try {
         const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -87,82 +75,81 @@ Approve only if amount matches exactly and receiver matches.`;
         const raw = await res.json();
         const txt: string = raw?.choices?.[0]?.message?.content ?? "{}";
         const parsed = JSON.parse(txt);
-        verdict = {
-          decision: parsed.decision === "approved" || parsed.decision === "rejected" ? parsed.decision : "needs_review",
-          confidence: Number(parsed.confidence ?? 0),
-          extracted: parsed.extracted ?? {},
-          reason: String(parsed.reason ?? ""),
-          flags: Array.isArray(parsed.flags) ? parsed.flags : [],
-        };
+        decision = parsed.decision === "approved" || parsed.decision === "rejected" ? parsed.decision : "needs_review";
+        confidence = Number(parsed.confidence ?? 0);
+        extracted = (parsed.extracted ?? {}) as Record<string, unknown>;
+        reason = String(parsed.reason ?? "");
+        flags = Array.isArray(parsed.flags) ? parsed.flags : [];
       } catch (e) {
-        verdict.reason = `AI error: ${(e as Error).message}`;
+        reason = `AI error: ${(e as Error).message}`;
       }
     }
 
-    // Update payment row with AI decision (via admin bc payments has no UPDATE policy)
+    const extractedJson = extracted as never;
+    const flagsJson = flags as never;
+
     await supabaseAdmin
       .from("payments")
       .update({
-        ai_decision: verdict.decision,
-        ai_confidence: verdict.confidence,
-        ai_extracted: verdict.extracted,
-        fraud_flags: verdict.flags,
+        ai_decision: decision,
+        ai_confidence: confidence,
+        ai_extracted: extractedJson,
+        fraud_flags: flagsJson,
       })
       .eq("id", data.payment_id);
 
-    // Log
     await supabaseAdmin.from("ai_verification_logs").insert({
       order_id: data.order_id,
       payment_id: data.payment_id,
       model: "google/gemini-2.5-flash",
-      decision: verdict.decision,
-      confidence: verdict.confidence,
-      extracted: verdict.extracted,
-      raw_response: verdict as unknown as Record<string, unknown>,
+      decision,
+      confidence,
+      extracted: extractedJson,
+      raw_response: { reason, flags } as never,
+      prompt: "payment-verification",
       duration_ms: Date.now() - started,
     });
 
-    // Auto-approve only if high confidence
-    if (verdict.decision === "approved" && verdict.confidence >= 0.85) {
+    if (decision === "approved" && confidence >= 0.85) {
       await supabaseAdmin
         .from("orders")
-        .update({ status: "completed", approved_at: new Date().toISOString() })
+        .update({ status: "approved", approved_at: new Date().toISOString() })
         .eq("id", data.order_id);
-      await supabaseAdmin.rpc("noop").then(() => null).catch(() => null);
       // bump sales
+      const { data: prod } = await supabaseAdmin.from("products").select("sales_count").eq("id", order.product_id).maybeSingle();
       await supabaseAdmin
         .from("products")
-        .update({ sales_count: ((order.product_snapshot as { sales_count?: number } | null)?.sales_count ?? 0) + 1 })
+        .update({ sales_count: (prod?.sales_count ?? 0) + 1 })
         .eq("id", order.product_id);
       await supabaseAdmin.from("notifications").insert({
         user_id: userId,
         type: "order_approved",
         title_my: "Order အတည်ပြုပြီးပါပြီ",
         title_en: "Order approved",
-        body_my: `Order ${order.order_number} ပြီးစီးပါပြီ။ Download လုပ်နိုင်ပါပြီ။`,
-        body_en: `Order ${order.order_number} is approved. You can download now.`,
+        body_my: `Order ${order.order_number} ပြီးစီးပါပြီ။`,
+        body_en: `Order ${order.order_number} approved.`,
         link: `/order/${data.order_id}`,
       });
-    } else if (verdict.decision === "rejected") {
+    } else if (decision === "rejected") {
       await supabaseAdmin
         .from("orders")
-        .update({ status: "rejected", rejection_reason: verdict.reason })
+        .update({ status: "rejected", rejection_reason: reason })
         .eq("id", data.order_id);
       await supabaseAdmin.from("notifications").insert({
         user_id: userId,
         type: "order_rejected",
         title_my: "Order ပယ်ချခံရသည်",
         title_en: "Order rejected",
-        body_my: verdict.reason || "ပြန်လည်စစ်ဆေးရန် support သို့ဆက်သွယ်ပါ",
-        body_en: verdict.reason || "Please contact support.",
+        body_my: reason || "Support ထံ ဆက်သွယ်ပါ",
+        body_en: reason || "Please contact support.",
         link: `/order/${data.order_id}`,
       });
     } else {
       await supabaseAdmin
         .from("orders")
-        .update({ status: "paid" })
+        .update({ status: "verifying" })
         .eq("id", data.order_id);
     }
 
-    return verdict;
+    return { decision, confidence, reason, flags, extracted };
   });
