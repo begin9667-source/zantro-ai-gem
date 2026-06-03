@@ -174,3 +174,8 @@
   background-size: 800px 100%;
   animation: shimmer 1.6s linear infinite;
 }
+
+@layer utilities {
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
