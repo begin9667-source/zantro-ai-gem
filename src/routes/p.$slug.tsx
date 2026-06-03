@@ -8,6 +8,8 @@ import { useI18n, pickLocalized } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { formatMMK } from "@/lib/format";
 import { ChevronLeft, Heart, Star, Download, Shield, Zap } from "lucide-react";
+import { CategoryIcon } from "@/components/CategoryIcon";
+
 import { toast } from "sonner";
 import { hapticLight } from "@/lib/telegram";
 
@@ -78,14 +80,15 @@ function ProductPage() {
       </div>
       <div className="px-4 mt-3">
         <div className="aspect-[4/3] rounded-3xl overflow-hidden glass-strong relative">
-          {p.thumbnail_url ? <img src={p.thumbnail_url} alt={name} className="size-full object-cover" /> : <div className="size-full flex items-center justify-center text-7xl">{p.categories?.icon ?? "✨"}</div>}
+          {p.thumbnail_url ? <img src={p.thumbnail_url} alt={name} className="size-full object-cover" /> : <div className="size-full flex items-center justify-center"><CategoryIcon slug={p.categories?.slug} className="size-20 text-primary/60" strokeWidth={1.4} /></div>}
           <button onClick={() => toggleFav.mutate()} className="absolute top-3 right-3 size-10 glass rounded-full flex items-center justify-center">
             <Heart className={`size-5 ${fav.data ? "fill-destructive text-destructive" : ""}`} />
           </button>
         </div>
       </div>
       <div className="px-4 mt-4 space-y-3">
-        {p.categories && (<Link to="/c/$slug" params={{ slug: p.categories.slug }} className="text-[10px] uppercase tracking-widest text-primary font-bold">{p.categories.icon} {pickLocalized(p.categories, "name", lang)}</Link>)}
+        {p.categories && (<Link to="/c/$slug" params={{ slug: p.categories.slug }} className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-primary font-bold"><CategoryIcon slug={p.categories.slug} className="size-3.5" strokeWidth={2.4} /> {pickLocalized(p.categories, "name", lang)}</Link>)}
+
         <h1 className="font-black text-2xl leading-tight">{name}</h1>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           {p.rating_count > 0 && <span className="inline-flex items-center gap-1"><Star className="size-3 fill-gold text-gold" /> {p.rating_avg.toFixed(1)} ({p.rating_count})</span>}
