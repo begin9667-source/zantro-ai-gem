@@ -6,6 +6,8 @@ import { Header } from "@/components/Header";
 import { EmptyState } from "@/components/EmptyState";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
+import { Bell } from "lucide-react";
+
 
 export const Route = createFileRoute("/notifications")({ component: NotifPage });
 
@@ -35,7 +37,7 @@ function NotifPage() {
             <div className="text-xs text-muted-foreground mt-0.5">{lang === "my" ? n.body_my : n.body_en}</div>
             <div className="text-[10px] text-muted-foreground mt-1">{new Date(n.created_at).toLocaleString()}</div>
           </button>
-        )) : <EmptyState icon="🔔" title={t.empty} />}
+        )) : <EmptyState icon={<Bell className="size-8" strokeWidth={1.6} />} title={t.empty} />}
       </div>
     </AppShell>
   );

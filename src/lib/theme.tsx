@@ -12,7 +12,8 @@ function applyTheme(t: "light" | "dark") {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("system");
-  const [resolved, setResolved] = useState<"light" | "dark">("light");
+  const [resolved, setResolved] = useState<"light" | "dark">("dark");
+
 
   useEffect(() => {
     const saved = localStorage.getItem("zantro:theme") as Theme | null;
@@ -26,8 +27,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const tg = (window as unknown as { Telegram?: { WebApp?: { colorScheme?: string } } }).Telegram?.WebApp;
       let next: "light" | "dark";
       if (theme === "system") {
-        next = tg?.colorScheme === "dark" || mql.matches ? "dark" : "light";
+        // Default to dark for a premium feel; respect Telegram color scheme when present.
+        if (tg?.colorScheme === "light") next = "light";
+        else if (tg?.colorScheme === "dark") next = "dark";
+        else next = mql.matches ? "dark" : "dark";
       } else next = theme;
+
       setResolved(next);
       applyTheme(next);
     };

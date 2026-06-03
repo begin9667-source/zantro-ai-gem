@@ -7,6 +7,8 @@ import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { EmptyState } from "@/components/EmptyState";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
+import { Heart } from "lucide-react";
+
 
 export const Route = createFileRoute("/favorites")({ component: FavoritesPage });
 
@@ -30,7 +32,7 @@ function FavoritesPage() {
       <div className="px-4">
         {q.data && q.data.length > 0 ? (
           <div className="grid grid-cols-2 gap-3">{q.data.map((p) => <ProductCard key={p.slug} p={p} />)}</div>
-        ) : q.isLoading ? <div className="text-center py-12 text-muted-foreground text-sm">{t.loading}</div> : <EmptyState icon="💖" title={t.empty} />}
+        ) : q.isLoading ? <div className="text-center py-12 text-muted-foreground text-sm">{t.loading}</div> : <EmptyState icon={<Heart className="size-8" strokeWidth={1.6} />} title={t.empty} />}
       </div>
     </AppShell>
   );

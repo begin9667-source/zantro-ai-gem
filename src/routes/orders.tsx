@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { useI18n, pickLocalized } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { formatMMK } from "@/lib/format";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ShoppingBag } from "lucide-react";
 
 export const Route = createFileRoute("/orders")({ component: OrdersPage });
 
@@ -39,7 +39,7 @@ function OrdersPage() {
             </div>
             <ChevronRight className="size-4 text-muted-foreground" />
           </Link>
-        )) : q.isLoading ? <div className="text-center py-12 text-muted-foreground text-sm">{t.loading}</div> : <EmptyState icon="🛍️" title={t.noOrders} />}
+        )) : q.isLoading ? <div className="text-center py-12 text-muted-foreground text-sm">{t.loading}</div> : <EmptyState icon={<ShoppingBag className="size-8" strokeWidth={1.6} />} title={t.noOrders} />}
       </div>
     </AppShell>
   );

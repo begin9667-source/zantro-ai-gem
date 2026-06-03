@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { EmptyState } from "@/components/EmptyState";
 import { useI18n, pickLocalized } from "@/lib/i18n";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Package } from "lucide-react";
 
 export const Route = createFileRoute("/c/$slug")({
   component: CategoryPage,
@@ -56,7 +56,7 @@ function CategoryPage() {
         ) : list.isLoading ? (
           <div className="grid grid-cols-2 gap-3">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-64 rounded-3xl bg-card animate-pulse" />)}</div>
         ) : (
-          <EmptyState icon="📦" title={t.empty} />
+          <EmptyState icon={<Package className="size-8" strokeWidth={1.6} />} title={t.empty} />
         )}
       </div>
     </AppShell>

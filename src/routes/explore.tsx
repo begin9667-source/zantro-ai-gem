@@ -93,7 +93,7 @@ function Explore() {
         ) : list.data && list.data.length > 0 ? (
           <div className="grid grid-cols-2 gap-3">{list.data.map((p) => <ProductCard key={p.slug} p={p} />)}</div>
         ) : (
-          <EmptyState icon="🔍" title={lang === "my" ? "ထုတ်ကုန်မတွေ့ပါ" : "No products found"} />
+          <EmptyState icon={<SearchIcon className="size-8" strokeWidth={1.6} />} title={lang === "my" ? "ထုတ်ကုန်မတွေ့ပါ" : "No products found"} />
         )}
       </div>
     </AppShell>
