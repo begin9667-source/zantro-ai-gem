@@ -42,7 +42,7 @@ function AdminHome() {
               <div className="text-xs text-muted-foreground">{o.products?.name_en} · {o.status}</div>
             </a>
           ))}
-          {(pending.data ?? []).length === 0 && <div className="text-sm text-muted-foreground">All clear ✨</div>}
+          {(pending.data ?? []).length === 0 && <div className="text-sm text-muted-foreground">All clear</div>}
         </div>
       </div>
     </div>
