@@ -151,5 +151,5 @@ Approve ONLY if amount matches exactly and receiver looks correct.`;
         .eq("id", data.order_id);
     }
 
-    return { decision, confidence, reason, flags, extracted };
+    return { decision, confidence, reason, flags, extracted: JSON.parse(JSON.stringify(extracted)) as Record<string, string | number | boolean | null> };
   });
