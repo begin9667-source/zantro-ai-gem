@@ -60,7 +60,9 @@ function OrderPage() {
     setSubmitting(true);
     try {
       const path = await uploadScreenshot(file, user.id);
-      const method = (order.data.product_snapshot as { method?: string } | null)?.method ?? "kbzpay";
+      const methodRaw = (order.data.product_snapshot as { method?: string } | null)?.method ?? "kbzpay";
+      const methodMap: Record<string, "kbz_pay" | "wave_pay" | "aplus_wallet" | "uab_pay" | "manual"> = { kbzpay: "kbz_pay", wavepay: "wave_pay", aya: "aplus_wallet", uab: "uab_pay" };
+      const method = methodMap[methodRaw] ?? "manual";
       const { data: pay, error } = await supabase.from("payments").insert({
         order_id: id, user_id: user.id,
         method,
@@ -74,7 +76,7 @@ function OrderPage() {
       toast.info(t.verifying);
       const verdict = await verifyFn({ data: {
         order_id: id, payment_id: pay.id, screenshot_path: path,
-        expected_amount: Number(order.data.amount), method,
+        expected_amount: Number(order.data.amount), method: methodRaw,
       }});
       if (verdict.decision === "approved") toast.success(t.orderApproved);
       else if (verdict.decision === "rejected") toast.error(t.orderRejected);

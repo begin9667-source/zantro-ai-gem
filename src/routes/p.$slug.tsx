@@ -45,7 +45,7 @@ function ProductPage() {
     enabled: !!prod.data?.id,
     queryFn: async () => {
       const { data } = await supabase.from("reviews")
-        .select("*,profiles(display_name,avatar_url)")
+        .select("*")
         .eq("product_id", prod.data!.id).eq("is_hidden", false)
         .order("created_at", { ascending: false }).limit(10);
       return data ?? [];
@@ -113,8 +113,8 @@ function ProductPage() {
               {reviews.data.map((r) => (
                 <div key={r.id} className="border-b border-border pb-3 last:border-0">
                   <div className="flex items-center gap-2">
-                    <div className="size-7 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold">{r.profiles?.display_name?.[0] ?? "U"}</div>
-                    <div className="text-xs font-semibold">{r.profiles?.display_name ?? "User"}</div>
+                    <div className="size-7 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold">U</div>
+                    <div className="text-xs font-semibold">Verified buyer</div>
                     <div className="flex">{Array.from({ length: r.rating }).map((_, i) => <Star key={i} className="size-3 fill-gold text-gold" />)}</div>
                   </div>
                   {r.title && <div className="font-semibold text-sm mt-1">{r.title}</div>}

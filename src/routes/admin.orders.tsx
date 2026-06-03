@@ -14,10 +14,10 @@ function AdminOrders() {
     queryFn: async () => (await supabase.from("orders").select("*,products(name_en,thumbnail_url),payments(*)").order("created_at",{ascending:false}).limit(100)).data ?? [],
   });
   const update = useMutation({
-    mutationFn: async ({ id, status, reason }: { id: string; status: string; reason?: string }) => {
-      const patch: Record<string, unknown> = { status };
-      if (status === "approved") patch.approved_at = new Date().toISOString();
-      if (reason) patch.rejection_reason = reason;
+    mutationFn: async ({ id, status, reason }: { id: string; status: "approved" | "rejected"; reason?: string }) => {
+      const patch = status === "approved"
+        ? { status, approved_at: new Date().toISOString() }
+        : { status, rejection_reason: reason ?? null };
       const { error } = await supabase.from("orders").update(patch).eq("id", id);
       if (error) throw error;
     },
