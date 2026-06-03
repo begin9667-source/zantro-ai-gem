@@ -151,9 +151,10 @@ const dict = {
     aiConfidence: "AI confidence",
     extractedInfo: "Extracted info",
   },
-} as const;
+};
 
-export type Dict = typeof dict.my;
+export type Dict = Record<keyof typeof dict.my, string>;
+const dicts: Record<Lang, Dict> = dict;
 type Ctx = { lang: Lang; t: Dict; setLang: (l: Lang) => void };
 const I18nContext = createContext<Ctx | null>(null);
 
