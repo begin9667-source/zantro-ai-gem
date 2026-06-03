@@ -1,6 +1,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap");
+
 
 @custom-variant dark (&:is(.dark *));
 
@@ -37,9 +39,10 @@
   --color-ring: var(--ring);
   --color-glass: var(--glass);
   --color-glass-border: var(--glass-border);
-  --font-display: "Padauk", "Noto Sans Myanmar", "Inter", system-ui, sans-serif;
-  --font-sans: "Padauk", "Noto Sans Myanmar", "Inter", system-ui, sans-serif;
+  --font-display: "Sora", "Noto Sans Myanmar", "Padauk", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Noto Sans Myanmar", "Padauk", system-ui, sans-serif;
 }
+
 
 :root {
   --radius: 1rem;
