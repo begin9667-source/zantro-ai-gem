@@ -55,11 +55,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#0a4d3f" },
-      { title: "Zantro — Premium Digital Marketplace" },
-      { name: "description", content: "Discover premium digital products in Myanmar — Prompts, Notion templates, courses, and more." },
-      { property: "og:title", content: "Zantro — Premium Digital Marketplace" },
-      { property: "og:description", content: "Premium digital marketplace for Myanmar." },
+      { name: "theme-color", content: "#0a0a18" },
+      { title: "ZANTRO — Digital Marketplaces" },
+      { name: "description", content: "Premium digital products, software, templates, prompts, courses and digital assets in one cosmic ecosystem." },
+      { property: "og:title", content: "ZANTRO — Digital Marketplaces" },
+      { property: "og:description", content: "Premium digital products, software, templates, prompts, courses and digital assets in one cosmic ecosystem." },
       { property: "og:type", content: "website" },
     ],
     links: [
