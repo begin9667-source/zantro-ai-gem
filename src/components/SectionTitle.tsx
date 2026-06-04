@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 export function SectionTitle({
   title,
-  accent,
+  accent: _accent,
   viewAllTo,
   viewAllText,
 }: {
@@ -13,19 +13,16 @@ export function SectionTitle({
   viewAllText?: string;
 }) {
   return (
-    <div className="flex items-end justify-between px-5 pt-8 pb-3 gap-3">
-      <div className="min-w-0">
-        {accent && (
-          <div className="text-[11px] uppercase tracking-[0.2em] text-gold font-bold mb-1">{accent}</div>
-        )}
-        <h2 className="text-[22px] font-black tracking-tight leading-tight">{title}</h2>
-      </div>
+    <div className="flex items-end justify-between px-5 pt-10 pb-4 gap-3">
+      <h2 className="text-[22px] font-bold tracking-[-0.02em] leading-tight text-foreground">
+        {title}
+      </h2>
       {viewAllTo && (
         <Link
           to={viewAllTo}
-          className="text-xs font-semibold text-primary flex items-center gap-1 shrink-0 hover:opacity-80 transition"
+          className="text-[13px] font-medium text-muted-foreground hover:text-foreground transition flex items-center gap-1 shrink-0"
         >
-          {viewAllText} <ArrowRight className="size-3.5" strokeWidth={2.4} />
+          {viewAllText} <ArrowRight className="size-3.5" strokeWidth={2} />
         </Link>
       )}
     </div>
