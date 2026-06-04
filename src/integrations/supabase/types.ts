@@ -47,6 +47,42 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          diff: Json | null
+          id: string
+          ip_address: string | null
+          target_id: string | null
+          target_table: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          diff?: Json | null
+          id?: string
+          ip_address?: string | null
+          target_id?: string | null
+          target_table?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          diff?: Json | null
+          id?: string
+          ip_address?: string | null
+          target_id?: string | null
+          target_table?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       ai_verification_logs: {
         Row: {
           confidence: number | null
@@ -185,6 +221,110 @@ export type Database = {
         }
         Relationships: []
       }
+      coin_redemptions: {
+        Row: {
+          coins_spent: number
+          created_at: string
+          discount_percent: number | null
+          id: string
+          product_id: string | null
+          redemption_kind: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          coins_spent: number
+          created_at?: string
+          discount_percent?: number | null
+          id?: string
+          product_id?: string | null
+          redemption_kind: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          coins_spent?: number
+          created_at?: string
+          discount_percent?: number | null
+          id?: string
+          product_id?: string | null
+          redemption_kind?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coin_redemptions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coin_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          id: string
+          kind: string
+          reference_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind: string
+          reference_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind?: string
+          reference_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      coin_wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          daily_streak: number
+          last_daily_claim_at: string | null
+          lifetime_earned: number
+          lifetime_spent: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          daily_streak?: number
+          last_daily_claim_at?: string | null
+          lifetime_earned?: number
+          lifetime_spent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          daily_streak?: number
+          last_daily_claim_at?: string | null
+          lifetime_earned?: number
+          lifetime_spent?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       coupons: {
         Row: {
           code: string
@@ -218,6 +358,33 @@ export type Database = {
           is_active?: boolean
           max_uses?: number | null
           used_count?: number
+        }
+        Relationships: []
+      }
+      daily_rewards_claims: {
+        Row: {
+          claimed_at: string
+          coins_awarded: number
+          day_index: number
+          id: string
+          is_surprise_box: boolean
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          coins_awarded?: number
+          day_index: number
+          id?: string
+          is_surprise_box?: boolean
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          coins_awarded?: number
+          day_index?: number
+          id?: string
+          is_surprise_box?: boolean
+          user_id?: string
         }
         Relationships: []
       }
@@ -630,14 +797,21 @@ export type Database = {
           display_name: string | null
           email: string | null
           id: string
+          is_activated: boolean
           is_vip: boolean
           language: string
           last_active_at: string | null
+          last_login_at: string | null
           loyalty_points: number
           phone: string | null
+          phone_verified: boolean
+          profile_completion_percent: number
           referral_code: string | null
           referred_by: string | null
+          telegram_first_name: string | null
           telegram_id: number | null
+          telegram_linked_at: string | null
+          telegram_photo_url: string | null
           telegram_username: string | null
           theme: string
           updated_at: string
@@ -650,14 +824,21 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id: string
+          is_activated?: boolean
           is_vip?: boolean
           language?: string
           last_active_at?: string | null
+          last_login_at?: string | null
           loyalty_points?: number
           phone?: string | null
+          phone_verified?: boolean
+          profile_completion_percent?: number
           referral_code?: string | null
           referred_by?: string | null
+          telegram_first_name?: string | null
           telegram_id?: number | null
+          telegram_linked_at?: string | null
+          telegram_photo_url?: string | null
           telegram_username?: string | null
           theme?: string
           updated_at?: string
@@ -670,14 +851,21 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id?: string
+          is_activated?: boolean
           is_vip?: boolean
           language?: string
           last_active_at?: string | null
+          last_login_at?: string | null
           loyalty_points?: number
           phone?: string | null
+          phone_verified?: boolean
+          profile_completion_percent?: number
           referral_code?: string | null
           referred_by?: string | null
+          telegram_first_name?: string | null
           telegram_id?: number | null
+          telegram_linked_at?: string | null
+          telegram_photo_url?: string | null
           telegram_username?: string | null
           theme?: string
           updated_at?: string
@@ -692,6 +880,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      referrals: {
+        Row: {
+          activated_at: string | null
+          base_coins_awarded: number
+          created_at: string
+          id: string
+          referred_id: string
+          referrer_id: string
+          status: string
+          tier_bonus_awarded: number
+        }
+        Insert: {
+          activated_at?: string | null
+          base_coins_awarded?: number
+          created_at?: string
+          id?: string
+          referred_id: string
+          referrer_id: string
+          status?: string
+          tier_bonus_awarded?: number
+        }
+        Update: {
+          activated_at?: string | null
+          base_coins_awarded?: number
+          created_at?: string
+          id?: string
+          referred_id?: string
+          referrer_id?: string
+          status?: string
+          tier_bonus_awarded?: number
+        }
+        Relationships: []
       }
       reviews: {
         Row: {
@@ -765,6 +986,93 @@ export type Database = {
         }
         Relationships: []
       }
+      surprise_boxes: {
+        Row: {
+          coins_amount: number | null
+          coupon_id: string | null
+          id: string
+          meta: Json | null
+          opened_at: string
+          product_id: string | null
+          reward_kind: string
+          user_id: string
+        }
+        Insert: {
+          coins_amount?: number | null
+          coupon_id?: string | null
+          id?: string
+          meta?: Json | null
+          opened_at?: string
+          product_id?: string | null
+          reward_kind: string
+          user_id: string
+        }
+        Update: {
+          coins_amount?: number | null
+          coupon_id?: string | null
+          id?: string
+          meta?: Json | null
+          opened_at?: string
+          product_id?: string | null
+          reward_kind?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "surprise_boxes_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "surprise_boxes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      telegram_links: {
+        Row: {
+          created_at: string
+          link_code: string | null
+          link_code_expires_at: string | null
+          telegram_first_name: string | null
+          telegram_id: number | null
+          telegram_photo_url: string | null
+          telegram_username: string | null
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          link_code?: string | null
+          link_code_expires_at?: string | null
+          telegram_first_name?: string | null
+          telegram_id?: number | null
+          telegram_photo_url?: string | null
+          telegram_username?: string | null
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          link_code?: string | null
+          link_code_expires_at?: string | null
+          telegram_first_name?: string | null
+          telegram_id?: number | null
+          telegram_photo_url?: string | null
+          telegram_username?: string | null
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -788,9 +1096,29 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      referral_leaderboard: {
+        Row: {
+          avatar_url: string | null
+          coins_earned: number | null
+          display_name: string | null
+          referral_count: number | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      claim_daily_reward: { Args: never; Returns: Json }
+      credit_coins: {
+        Args: {
+          _amount: number
+          _description?: string
+          _kind: string
+          _reference?: string
+          _user_id: string
+        }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
