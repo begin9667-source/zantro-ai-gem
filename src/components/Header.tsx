@@ -1,10 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, Search, Moon, Sun, Globe } from "lucide-react";
+import { Bell, Search, Globe } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
-import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/use-auth";
-import { ZantroLogo } from "@/components/ZantroLogo";
+import { ZantroLogo, ZantroWordmark } from "@/components/ZantroLogo";
+import { ZantroCoin } from "@/components/ZantroCoin";
 
 export function Header({
   title,
@@ -18,24 +20,67 @@ export function Header({
   showSearch?: boolean;
 }) {
   const { lang, setLang } = useI18n();
-  const { resolved, setTheme } = useTheme();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
 
+  const unread = useQuery({
+    queryKey: ["notif-unread", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("is_read", false);
+      return count ?? 0;
+    },
+    refetchInterval: 60_000,
+  });
+  const unreadCount = unread.data ?? 0;
+
+  const wallet = useQuery({
+    queryKey: ["wallet-balance", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("coin_wallets")
+        .select("balance")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      return data?.balance ?? 0;
+    },
+    refetchInterval: 30_000,
+  });
+
   return (
     <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border/60">
       <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-3">
-        <Link to="/" className="flex items-center gap-2 min-w-0 text-foreground">
-          <ZantroLogo size="md" />
-          <span
-            className="font-extrabold text-[19px] tracking-[-0.02em] text-foreground"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {title ?? "Zantro"}
-          </span>
+        <Link to="/" className="flex items-center gap-2.5 min-w-0">
+          <ZantroLogo size="sm" glow />
+          {title ? (
+            <span
+              className="font-extrabold text-[18px] tracking-[-0.02em] text-foreground truncate"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              {title}
+            </span>
+          ) : (
+            <ZantroWordmark size="lg" />
+          )}
         </Link>
         <div className="flex items-center gap-1">
+          {user && (
+            <Link
+              to="/wallet"
+              className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-full surface hover:border-electric/40 transition"
+              aria-label="ZANTRO Coin wallet"
+            >
+              <ZantroCoin size="xs" />
+              <span className="text-[12px] font-bold text-foreground tabular-nums">
+                {(wallet.data ?? 0).toLocaleString()}
+              </span>
+            </Link>
+          )}
           <button
             onClick={() => setLang(lang === "my" ? "en" : "my")}
             className="size-9 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition"
@@ -43,21 +88,16 @@ export function Header({
           >
             <Globe className="size-[18px]" strokeWidth={1.75} />
           </button>
-          <button
-            onClick={() => setTheme(resolved === "dark" ? "light" : "dark")}
-            className="size-9 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition"
-            aria-label="Toggle theme"
-          >
-            {resolved === "dark" ? <Sun className="size-[18px]" strokeWidth={1.75} /> : <Moon className="size-[18px]" strokeWidth={1.75} />}
-          </button>
           <Link
             to="/notifications"
             className="size-9 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition relative"
             aria-label="Notifications"
           >
             <Bell className="size-[18px]" strokeWidth={1.75} />
-            {user && (
-              <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary" />
+            {user && unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-magenta text-[10px] font-bold text-white flex items-center justify-center ring-2 ring-background">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
             )}
           </Link>
         </div>

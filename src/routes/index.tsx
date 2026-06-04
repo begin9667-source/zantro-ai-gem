@@ -7,7 +7,8 @@ import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { SectionTitle } from "@/components/SectionTitle";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useI18n, pickLocalized } from "@/lib/i18n";
-import { ArrowRight, ArrowUpRight, Zap, ShieldCheck, Gem } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Zap, ShieldCheck, Gem, Gift, Users, Sparkles } from "lucide-react";
+import { ZantroCoin } from "@/components/ZantroCoin";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -88,60 +89,92 @@ function HomePage() {
   const heroHeadline = lang === "my" ? "ဖန်တီး။ လေ့လာ။ တိုးတက်။" : "Create. Learn. Grow.";
   const heroSubtitle =
     lang === "my"
-      ? "အရည်အသွေးမြင့် Digital Products များ၊ အသုံးဝင်သော Tools များနှင့် တန်ဖိုးရှိသော Knowledge များကို တစ်နေရာတည်းတွင် ရယူပါ။"
-      : "Premium digital products, tools and knowledge — all in one place.";
+      ? "Premium digital products, software, templates, prompts, courses နှင့် digital assets များကို ဂြိုဟ်တုတစ်ခုထဲတွင်။"
+      : "Premium digital products, software, templates, prompts, courses and digital assets in one ecosystem.";
 
   return (
     <AppShell>
       <Header />
 
-      {/* Hero — cosmic, ambient depth */}
-      <section className="relative px-5 pt-10 pb-8 bg-hero overflow-hidden">
-        <div
-          className="ambient-orb"
-          style={{
-            width: 320, height: 320, top: -120, right: -80,
-            background: "var(--primary)",
-          }}
-        />
-        <div
-          className="ambient-orb"
-          style={{
-            width: 240, height: 240, top: 40, left: -100,
-            background: "var(--primary-glow)", opacity: 0.35,
-          }}
-        />
+      {/* COSMIC HERO — DIGITAL MARKETPLACES */}
+      <section className="relative px-5 pt-8 pb-10 bg-hero overflow-hidden">
+        <div className="starfield" />
+        <div className="ambient-orb" style={{ width: 360, height: 360, top: -140, right: -100, background: "var(--electric)", opacity: 0.55 }} />
+        <div className="ambient-orb" style={{ width: 280, height: 280, top: 40, left: -110, background: "var(--magenta)", opacity: 0.4 }} />
+        <div className="ambient-orb" style={{ width: 220, height: 220, bottom: -80, right: 20, background: "var(--cyan)", opacity: 0.3 }} />
+
         <div className="relative">
-          <div className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full surface text-[11px] font-medium text-muted-foreground mb-5">
-            <span className="size-1.5 rounded-full bg-primary" />
-            {lang === "my" ? "ပရီမီယံ Digital Marketplace" : "Premium digital marketplace"}
+          <div className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full glass text-[11px] font-medium text-foreground/90 mb-5">
+            <Sparkles className="size-3 text-cyan" strokeWidth={2.4} />
+            {lang === "my" ? "ပရီမီယံ Digital Ecosystem" : "Premium digital ecosystem"}
           </div>
           <h1
-            className="font-extrabold text-[40px] leading-[1.02] tracking-[-0.04em]"
-            style={{ fontFamily: "var(--font-display)" }}
+            className="font-extrabold text-[34px] leading-[1.02] tracking-[-0.03em] uppercase"
+            style={{ fontFamily: "var(--font-display)", letterSpacing: "0.01em" }}
           >
-            <span className="text-gradient-primary">{heroHeadline}</span>
+            <span className="text-gradient-cosmic">DIGITAL</span>
+            <br />
+            <span className="text-gradient-cosmic">MARKETPLACES</span>
           </h1>
-          <p className="mt-4 text-[15px] leading-[1.6] text-muted-foreground max-w-[44ch]">
+          <p className="mt-4 text-[14.5px] leading-[1.6] text-muted-foreground max-w-[44ch]">
             {heroSubtitle}
           </p>
-          <div className="mt-7 flex items-center gap-2">
+          <div className="mt-6 text-[13px] text-foreground/80 italic font-medium">
+            {heroHeadline}
+          </div>
+          <div className="mt-6 flex items-center gap-2">
             <Link
               to="/explore"
-              className="inline-flex items-center gap-1.5 px-5 h-11 rounded-full font-semibold text-[14px] text-primary-foreground shadow-glow active:scale-[0.98] transition"
-              style={{ background: "linear-gradient(120deg, var(--primary-glow), var(--primary))" }}
+              className="inline-flex items-center gap-1.5 px-5 h-11 rounded-full font-semibold text-[14px] text-white shadow-glow active:scale-[0.98] transition bg-cosmic"
             >
-              {lang === "my" ? "စတင်ရှာဖွေပါ" : "Explore marketplace"}
-              <ArrowRight className="size-4" strokeWidth={2.2} />
+              {lang === "my" ? "စတင်ရှာဖွေပါ" : "Enter marketplace"}
+              <ArrowRight className="size-4" strokeWidth={2.4} />
             </Link>
             <Link
-              to="/profile"
-              className="inline-flex items-center gap-1.5 surface px-5 h-11 rounded-full font-medium text-[14px] text-foreground hover:bg-accent active:scale-[0.98] transition"
+              to="/rewards"
+              className="inline-flex items-center gap-1.5 glass px-4 h-11 rounded-full font-medium text-[13px] text-foreground hover:border-electric/50 active:scale-[0.98] transition"
             >
-              {lang === "my" ? "ရောင်းမည်" : "Start selling"}
+              <Gift className="size-4 text-cyan" strokeWidth={2.2} />
+              {lang === "my" ? "နေ့စဉ်ဆုလာဘ်" : "Daily rewards"}
             </Link>
           </div>
         </div>
+      </section>
+
+      {/* COIN + REFERRAL QUICK CARDS */}
+      <section className="px-5 pt-2 grid grid-cols-2 gap-3">
+        <Link
+          to="/wallet"
+          className="relative surface rounded-2xl p-3.5 overflow-hidden group active:scale-[0.98] transition"
+        >
+          <div className="ambient-orb" style={{ width: 120, height: 120, top: -40, right: -30, background: "var(--gold)", opacity: 0.45 }} />
+          <div className="relative flex items-center gap-2.5">
+            <ZantroCoin size="md" />
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">ZANTRO Coin</div>
+              <div className="text-[15px] font-bold text-foreground leading-tight">
+                {lang === "my" ? "သင်၏ Wallet" : "Your wallet"}
+              </div>
+            </div>
+          </div>
+        </Link>
+        <Link
+          to="/referrals"
+          className="relative surface rounded-2xl p-3.5 overflow-hidden group active:scale-[0.98] transition"
+        >
+          <div className="ambient-orb" style={{ width: 120, height: 120, top: -40, right: -30, background: "var(--electric)", opacity: 0.4 }} />
+          <div className="relative flex items-center gap-2.5">
+            <span className="size-9 rounded-xl bg-cosmic flex items-center justify-center shadow-glow">
+              <Users className="size-4 text-white" strokeWidth={2.4} />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Refer & earn</div>
+              <div className="text-[15px] font-bold text-foreground leading-tight">
+                {lang === "my" ? "50 ZC / လူတစ်ဦး" : "50 ZC / friend"}
+              </div>
+            </div>
+          </div>
+        </Link>
       </section>
 
       {/* Categories — refined chips */}

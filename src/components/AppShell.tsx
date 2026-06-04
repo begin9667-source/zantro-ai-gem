@@ -1,12 +1,14 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Home, Compass, Heart, ShoppingBag, User } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { TelegramSupport } from "@/components/TelegramSupport";
 import type { ReactNode } from "react";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <main className="pb-24 safe-top">{children}</main>
+      <TelegramSupport />
       <BottomNav />
     </div>
   );

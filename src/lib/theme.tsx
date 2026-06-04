@@ -7,6 +7,8 @@ const ThemeContext = createContext<Ctx | null>(null);
 
 function applyTheme(t: "light" | "dark") {
   if (typeof document === "undefined") return;
+  // Cosmic is the root default; light is an opt-in override.
+  document.documentElement.classList.toggle("light", t === "light");
   document.documentElement.classList.toggle("dark", t === "dark");
 }
 
