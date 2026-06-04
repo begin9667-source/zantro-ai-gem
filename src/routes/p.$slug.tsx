@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n, pickLocalized } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { formatMMK } from "@/lib/format";
-import { ChevronLeft, Heart, Star, Download, Shield, Zap } from "lucide-react";
+import { ChevronLeft, Heart, Star, Download, Gem, Zap } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 
 import { toast } from "sonner";
@@ -101,9 +101,9 @@ function ProductPage() {
           {hasDiscount && <span className="text-xs font-bold bg-gold text-gold-foreground px-2 py-0.5 rounded-full">-{Math.round(100 - (p.discount_price! / p.price) * 100)}%</span>}
         </div>
         <div className="grid grid-cols-3 gap-2">
-          <div className="glass rounded-2xl p-2.5 text-center"><Shield className="size-4 mx-auto text-primary" /><div className="text-[10px] font-semibold mt-1">{lang === "my" ? "လုံခြုံ" : "Secure"}</div></div>
-          <div className="glass rounded-2xl p-2.5 text-center"><Download className="size-4 mx-auto text-primary" /><div className="text-[10px] font-semibold mt-1">{p.download_limit}× {t.download}</div></div>
-          <div className="glass rounded-2xl p-2.5 text-center"><Zap className="size-4 mx-auto text-primary" /><div className="text-[10px] font-semibold mt-1">{lang === "my" ? "ချက်ချင်း" : "Instant"}</div></div>
+          <div className="surface rounded-2xl p-2.5 text-center"><Zap className="size-4 mx-auto text-primary" /><div className="text-[10px] font-semibold mt-1">{lang === "my" ? "လျင်မြန်" : "Fast access"}</div></div>
+          <div className="surface rounded-2xl p-2.5 text-center"><Download className="size-4 mx-auto text-primary" /><div className="text-[10px] font-semibold mt-1">{p.download_limit}× {t.download}</div></div>
+          <div className="surface rounded-2xl p-2.5 text-center"><Gem className="size-4 mx-auto text-primary" /><div className="text-[10px] font-semibold mt-1">{lang === "my" ? "ပရီမီယံ" : "Premium"}</div></div>
         </div>
         <div className="glass-strong rounded-2xl p-4">
           <h2 className="font-bold text-sm mb-2">{t.description}</h2>
