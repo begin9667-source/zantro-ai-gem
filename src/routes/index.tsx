@@ -7,24 +7,16 @@ import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { SectionTitle } from "@/components/SectionTitle";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useI18n, pickLocalized } from "@/lib/i18n";
-import {
-  Compass,
-  Store,
-  ShieldCheck,
-  Sparkles,
-  Download,
-  Megaphone,
-  ChevronRight,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, ShieldCheck, Zap, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Zantro — Myanmar's Digital Marketplace" },
+      { title: "Zantro — One place for all digital products" },
       {
         name: "description",
         content:
-          "Buy and sell prompts, templates, software, courses and digital products in Myanmar. Secure payments with KBZPay, Wave, AYA and UAB.",
+          "Discover prompts, templates, software, courses and digital assets. Premium digital marketplace with secure payments and instant delivery.",
       },
     ],
   }),
@@ -40,7 +32,7 @@ function HomePage() {
       const { data } = await supabase
         .from("products")
         .select(
-          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(name_my,name_en,icon)",
+          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(slug,name_my,name_en,icon)",
         )
         .eq("status", "published")
         .eq("is_featured", true)
@@ -57,12 +49,12 @@ function HomePage() {
       const { data } = await supabase
         .from("products")
         .select(
-          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured",
+          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(slug,name_my,name_en,icon)",
         )
         .eq("status", "published")
         .order("sales_count", { ascending: false })
-        .limit(8);
-      return (data ?? []) as unknown as ProductCardData[];
+        .limit(6);
+      return (data ?? []) as unknown as (ProductCardData & { categories: ProductCardData["category"] })[];
     },
   });
 
@@ -72,12 +64,12 @@ function HomePage() {
       const { data } = await supabase
         .from("products")
         .select(
-          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured",
+          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(slug,name_my,name_en,icon)",
         )
         .eq("status", "published")
         .order("created_at", { ascending: false })
-        .limit(6);
-      return (data ?? []) as unknown as ProductCardData[];
+        .limit(4);
+      return (data ?? []) as unknown as (ProductCardData & { categories: ProductCardData["category"] })[];
     },
   });
 
@@ -93,183 +85,160 @@ function HomePage() {
     },
   });
 
-  const announce = useQuery({
-    queryKey: ["home", "announce"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("announcements")
-        .select("*")
-        .eq("is_active", true)
-        .limit(1)
-        .maybeSingle();
-      return data;
-    },
-  });
-
   const heroHeadline =
-    lang === "my" ? "မြန်မာ၏ Digital Marketplace" : "Myanmar's Digital Marketplace";
+    lang === "my" ? "ဒစ်ဂျစ်တယ်ထုတ်ကုန်များအတွက် တစ်နေရာတည်း။" : "One place for all digital products.";
   const heroSubtitle =
     lang === "my"
-      ? "Prompt, Template, Software, Course နှင့် ဒစ်ဂျစ်တယ်ထုတ်ကုန်များ ဝယ်ယူ၊ ရောင်းချနိုင်သည်။ KBZPay, Wave, AYA, UAB ဖြင့် လုံခြုံစွာ ငွေပေးချေပါ။"
-      : "Buy and sell prompts, templates, software, courses and digital products. Pay securely with KBZPay, Wave, AYA and UAB.";
+      ? "Prompts၊ Templates၊ Software၊ Courses နှင့် digital assets များကို ပြောင်းမြောက်သော developer နှင့် creator များထံမှ ဝယ်ယူပါ။"
+      : "Prompts, templates, software, courses, and digital assets — built by independent creators, delivered instantly.";
 
   return (
     <AppShell>
-      <Header subtitle={lang === "my" ? "ဒစ်ဂျစ်တယ်ဈေး" : "Digital Marketplace"} />
+      <Header />
 
-      {/* Hero */}
-      <section className="px-5 pt-5 pb-2">
-        <div className="relative rounded-[28px] overflow-hidden p-6 bg-gradient-to-br from-primary via-primary to-[oklch(0.32_0.08_185)] text-primary-foreground shadow-glow border border-gold/15">
-          <div className="pointer-events-none absolute -right-10 -bottom-12 size-48 rounded-full bg-gold/25 blur-3xl" />
-          <div className="pointer-events-none absolute -left-12 -top-12 size-40 rounded-full bg-primary-glow/40 blur-3xl" />
-          <div className="relative">
-            <div className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm text-primary-foreground/95 text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-1 rounded-full mb-3 border border-white/15">
-              <ShieldCheck className="size-3" strokeWidth={2.5} />
-              {lang === "my" ? "ယုံကြည်စိတ်ချရသော ဈေး" : "Trusted Marketplace"}
-            </div>
-            <h1
-              className="font-black text-[28px] sm:text-[32px] leading-[1.1] tracking-tight"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              {heroHeadline}
-            </h1>
-            <p className="text-[13px] leading-relaxed opacity-85 mt-2.5 max-w-[34ch]">
-              {heroSubtitle}
-            </p>
-            <div className="mt-5 flex items-center gap-2">
-              <Link
-                to="/explore"
-                className="inline-flex items-center gap-2 bg-gold text-gold-foreground px-4 py-2.5 rounded-2xl font-bold text-sm shadow-gold hover:brightness-105 active:scale-[0.98] transition"
-              >
-                <Compass className="size-4" strokeWidth={2.4} />
-                {lang === "my" ? "ဈေးကို ရှာဖွေ" : "Explore Marketplace"}
-              </Link>
-              <Link
-                to="/profile"
-                className="inline-flex items-center gap-2 bg-white/10 border border-white/20 backdrop-blur-sm text-primary-foreground px-4 py-2.5 rounded-2xl font-semibold text-sm hover:bg-white/15 active:scale-[0.98] transition"
-              >
-                <Store className="size-4" strokeWidth={2.2} />
-                {lang === "my" ? "ရောင်းမည်" : "Start Selling"}
-              </Link>
+      {/* Hero — editorial, minimal */}
+      <section className="px-5 pt-8 pb-6">
+        <h1
+          className="font-extrabold text-[34px] leading-[1.05] tracking-[-0.035em] text-foreground"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          {heroHeadline}
+        </h1>
+        <p className="mt-4 text-[15px] leading-[1.55] text-muted-foreground max-w-[42ch]">
+          {heroSubtitle}
+        </p>
+        <div className="mt-6 flex items-center gap-2">
+          <Link
+            to="/explore"
+            className="inline-flex items-center gap-1.5 bg-foreground text-background px-5 h-11 rounded-full font-medium text-[14px] hover:opacity-90 active:scale-[0.98] transition"
+          >
+            {lang === "my" ? "ဈေးကို ရှာဖွေ" : "Browse marketplace"}
+            <ArrowRight className="size-4" strokeWidth={2.2} />
+          </Link>
+          <Link
+            to="/profile"
+            className="inline-flex items-center gap-1.5 bg-muted text-foreground px-5 h-11 rounded-full font-medium text-[14px] hover:bg-accent active:scale-[0.98] transition"
+          >
+            {lang === "my" ? "ရောင်းမည်" : "Start selling"}
+          </Link>
+        </div>
+      </section>
+
+      {/* Categories — refined chips */}
+      {(cats.data?.length ?? 0) > 0 && (
+        <section className="px-5 pt-2">
+          <div className="overflow-x-auto hide-scrollbar -mx-5 px-5">
+            <div className="flex gap-2 pb-1 w-max">
+              {(cats.data ?? []).map((c) => (
+                <Link
+                  key={c.id}
+                  to="/c/$slug"
+                  params={{ slug: c.slug }}
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-muted text-foreground text-[13px] font-medium border border-transparent hover:border-border hover:bg-card transition"
+                >
+                  <CategoryIcon slug={c.slug} className="size-[14px]" strokeWidth={2} />
+                  {pickLocalized(c, "name", lang)}
+                </Link>
+              ))}
             </div>
           </div>
-        </div>
+        </section>
+      )}
 
-        {/* Trust strip */}
-        <div className="mt-3 grid grid-cols-3 gap-2">
+      {/* Featured — bento */}
+      {(featured.data?.length ?? 0) > 0 && (
+        <>
+          <SectionTitle title={t.featured} viewAllTo="/explore" viewAllText={t.viewAll} />
+          <div className="px-5">
+            <BentoFeatured items={featured.data ?? []} lang={lang} />
+          </div>
+        </>
+      )}
+
+      {/* Trending */}
+      <SectionTitle title={t.trending} viewAllTo="/explore" viewAllText={t.viewAll} />
+      <div className="px-5 grid grid-cols-2 gap-x-4 gap-y-7">
+        {(trending.data ?? []).map((p) => (
+          <ProductCard key={p.slug} p={{ ...p, category: p.categories ?? null }} />
+        ))}
+        {trending.isLoading &&
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-3">
+              <div className="aspect-square rounded-2xl skeleton" />
+              <div className="h-3 w-2/3 skeleton" />
+              <div className="h-3 w-1/3 skeleton" />
+            </div>
+          ))}
+      </div>
+
+      {/* Trust strip — minimal */}
+      <section className="px-5 pt-10">
+        <div className="surface rounded-2xl p-5 grid grid-cols-3 gap-4">
           {[
-            { icon: ShieldCheck, label: lang === "my" ? "လုံခြုံသော ငွေပေးချေမှု" : "Secure Payments" },
-            { icon: Sparkles, label: lang === "my" ? "AI စစ်ဆေး" : "AI Verified" },
-            { icon: Download, label: lang === "my" ? "ချက်ချင်းရရှိ" : "Instant Delivery" },
+            { icon: ShieldCheck, label: lang === "my" ? "လုံခြုံသော ငွေပေးချေမှု" : "Secure payments" },
+            { icon: Sparkles, label: lang === "my" ? "AI စစ်ဆေး" : "AI verified" },
+            { icon: Zap, label: lang === "my" ? "ချက်ချင်းရရှိ" : "Instant delivery" },
           ].map(({ icon: Icon, label }) => (
-            <div
-              key={label}
-              className="glass rounded-2xl px-2.5 py-2 flex items-center gap-1.5 text-[10.5px] font-semibold text-foreground/85"
-            >
-              <Icon className="size-3.5 text-primary shrink-0" strokeWidth={2.2} />
-              <span className="truncate leading-tight">{label}</span>
+            <div key={label} className="flex flex-col items-start gap-2">
+              <Icon className="size-[18px] text-foreground" strokeWidth={1.75} />
+              <span className="text-[12px] font-medium text-foreground leading-tight">{label}</span>
             </div>
           ))}
         </div>
       </section>
 
-      {announce.data && (
-        <div className="px-5 mt-4">
-          <div className="glass-strong rounded-2xl p-3 flex gap-3 items-start border border-gold/20">
-            <div className="size-9 rounded-xl bg-gold/15 text-gold flex items-center justify-center shrink-0">
-              <Megaphone className="size-4" strokeWidth={2.2} />
-            </div>
-            <div className="min-w-0 pt-0.5">
-              <div className="font-bold text-sm leading-tight">
-                {lang === "my" ? announce.data.title_my : announce.data.title_en}
-              </div>
-              {(announce.data.body_my || announce.data.body_en) && (
-                <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed">
-                  {lang === "my" ? announce.data.body_my : announce.data.body_en}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Categories */}
-      <SectionTitle
-        title={t.categories}
-        accent={lang === "my" ? "ရှာဖွေရန်" : "Browse"}
-        viewAllTo="/explore"
-        viewAllText={t.viewAll}
-      />
-      <div className="px-5 grid grid-cols-3 gap-2.5">
-        {(cats.data ?? []).map((c) => (
-          <Link
-            key={c.id}
-            to="/c/$slug"
-            params={{ slug: c.slug }}
-            className="group glass-strong rounded-2xl p-3 flex flex-col items-start gap-2 shadow-soft border border-border/40 hover:border-primary/40 active:scale-[0.97] transition-all"
-          >
-            <div className="size-10 rounded-xl bg-primary/12 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-              <CategoryIcon slug={c.slug} className="size-[18px]" strokeWidth={2} />
-            </div>
-            <div className="min-w-0 w-full">
-              <div className="text-[12.5px] font-semibold leading-tight line-clamp-2">
-                {pickLocalized(c, "name", lang)}
-              </div>
-              <div className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-0.5">
-                {lang === "my" ? "ကြည့်ရန်" : "Browse"}
-                <ChevronRight className="size-2.5" strokeWidth={2.5} />
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-
-      {/* Featured */}
-      <SectionTitle
-        title={t.featured}
-        accent={lang === "my" ? "ရွေးချယ်ထား" : "Hand-picked"}
-        viewAllTo="/explore"
-        viewAllText={t.viewAll}
-      />
-      <div className="px-5 overflow-x-auto -mx-1 hide-scrollbar">
-        <div className="flex gap-3 px-1 pb-1">
-          {(featured.data ?? []).map((p) => (
-            <div key={p.slug} className="w-44 shrink-0">
-              <ProductCard p={{ ...p, category: p.categories ?? null }} size="sm" />
-            </div>
-          ))}
-          {featured.isLoading &&
-            Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="w-44 h-56 shrink-0 glass-strong rounded-3xl animate-pulse" />
-            ))}
-        </div>
-      </div>
-
-      {/* Trending */}
-      <SectionTitle
-        title={t.trending}
-        accent={lang === "my" ? "လူကြိုက်များ" : "Hot"}
-        viewAllTo="/explore"
-        viewAllText={t.viewAll}
-      />
-      <div className="px-5 grid grid-cols-2 gap-3">
-        {(trending.data ?? []).map((p) => (
-          <ProductCard key={p.slug} p={p} />
-        ))}
-      </div>
-
       {/* Newest */}
-      <SectionTitle
-        title={t.newArrivals}
-        accent={lang === "my" ? "အသစ်" : "Fresh"}
-        viewAllTo="/explore"
-        viewAllText={t.viewAll}
-      />
-      <div className="px-5 grid grid-cols-2 gap-3 pb-12">
+      <SectionTitle title={t.newArrivals} viewAllTo="/explore" viewAllText={t.viewAll} />
+      <div className="px-5 grid grid-cols-2 gap-x-4 gap-y-7 pb-16">
         {(newest.data ?? []).map((p) => (
-          <ProductCard key={p.slug} p={p} />
+          <ProductCard key={p.slug} p={{ ...p, category: p.categories ?? null }} />
         ))}
       </div>
     </AppShell>
+  );
+}
+
+function BentoFeatured({
+  items,
+  lang,
+}: {
+  items: (ProductCardData & { categories?: ProductCardData["category"] })[];
+  lang: "my" | "en";
+}) {
+  if (items.length === 0) return null;
+  const hero = items[0];
+  const rest = items.slice(1, 5);
+  const heroName = pickLocalized(hero, "name", lang);
+  const heroCat = hero.categories ? pickLocalized(hero.categories, "name", lang) : null;
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <Link
+        to="/p/$slug"
+        params={{ slug: hero.slug }}
+        className="col-span-2 group relative aspect-[16/10] rounded-3xl overflow-hidden bg-muted"
+      >
+        {hero.thumbnail_url && (
+          <img src={hero.thumbnail_url} alt={heroName} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+          {heroCat && (
+            <div className="text-[11px] uppercase tracking-wider font-medium opacity-80 mb-1">
+              {heroCat}
+            </div>
+          )}
+          <div className="flex items-end justify-between gap-3">
+            <h3 className="text-[20px] font-semibold leading-tight tracking-tight line-clamp-2 max-w-[80%]">
+              {heroName}
+            </h3>
+            <ArrowUpRight className="size-5 shrink-0 opacity-90 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" strokeWidth={2} />
+          </div>
+        </div>
+      </Link>
+      {rest.map((p) => (
+        <ProductCard key={p.slug} p={{ ...p, category: p.categories ?? null }} />
+      ))}
+    </div>
   );
 }
