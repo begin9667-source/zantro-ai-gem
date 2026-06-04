@@ -7,16 +7,16 @@ import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { SectionTitle } from "@/components/SectionTitle";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useI18n, pickLocalized } from "@/lib/i18n";
-import { ArrowRight, ArrowUpRight, ShieldCheck, Zap, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Zap, ShieldCheck, Gem } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Zantro — One place for all digital products" },
+      { title: "Zantro — Premium digital products, tools & knowledge" },
       {
         name: "description",
         content:
-          "Discover prompts, templates, software, courses and digital assets. Premium digital marketplace with secure payments and instant delivery.",
+          "Zantro is a premium digital marketplace for prompts, templates, software, courses and digital assets. Create. Learn. Grow.",
       },
     ],
   }),
@@ -85,42 +85,62 @@ function HomePage() {
     },
   });
 
-  const heroHeadline =
-    lang === "my" ? "ဒစ်ဂျစ်တယ်ထုတ်ကုန်များအတွက် တစ်နေရာတည်း။" : "One place for all digital products.";
+  const heroHeadline = lang === "my" ? "ဖန်တီး။ လေ့လာ။ တိုးတက်။" : "Create. Learn. Grow.";
   const heroSubtitle =
     lang === "my"
-      ? "Prompts၊ Templates၊ Software၊ Courses နှင့် digital assets များကို ပြောင်းမြောက်သော developer နှင့် creator များထံမှ ဝယ်ယူပါ။"
-      : "Prompts, templates, software, courses, and digital assets — built by independent creators, delivered instantly.";
+      ? "အရည်အသွေးမြင့် Digital Products များ၊ အသုံးဝင်သော Tools များနှင့် တန်ဖိုးရှိသော Knowledge များကို တစ်နေရာတည်းတွင် ရယူပါ။"
+      : "Premium digital products, tools and knowledge — all in one place.";
 
   return (
     <AppShell>
       <Header />
 
-      {/* Hero — editorial, minimal */}
-      <section className="px-5 pt-8 pb-6">
-        <h1
-          className="font-extrabold text-[34px] leading-[1.05] tracking-[-0.035em] text-foreground"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
-          {heroHeadline}
-        </h1>
-        <p className="mt-4 text-[15px] leading-[1.55] text-muted-foreground max-w-[42ch]">
-          {heroSubtitle}
-        </p>
-        <div className="mt-6 flex items-center gap-2">
-          <Link
-            to="/explore"
-            className="inline-flex items-center gap-1.5 bg-foreground text-background px-5 h-11 rounded-full font-medium text-[14px] hover:opacity-90 active:scale-[0.98] transition"
+      {/* Hero — cosmic, ambient depth */}
+      <section className="relative px-5 pt-10 pb-8 bg-hero overflow-hidden">
+        <div
+          className="ambient-orb"
+          style={{
+            width: 320, height: 320, top: -120, right: -80,
+            background: "var(--primary)",
+          }}
+        />
+        <div
+          className="ambient-orb"
+          style={{
+            width: 240, height: 240, top: 40, left: -100,
+            background: "var(--primary-glow)", opacity: 0.35,
+          }}
+        />
+        <div className="relative">
+          <div className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full surface text-[11px] font-medium text-muted-foreground mb-5">
+            <span className="size-1.5 rounded-full bg-primary" />
+            {lang === "my" ? "ပရီမီယံ Digital Marketplace" : "Premium digital marketplace"}
+          </div>
+          <h1
+            className="font-extrabold text-[40px] leading-[1.02] tracking-[-0.04em]"
+            style={{ fontFamily: "var(--font-display)" }}
           >
-            {lang === "my" ? "ဈေးကို ရှာဖွေ" : "Browse marketplace"}
-            <ArrowRight className="size-4" strokeWidth={2.2} />
-          </Link>
-          <Link
-            to="/profile"
-            className="inline-flex items-center gap-1.5 bg-muted text-foreground px-5 h-11 rounded-full font-medium text-[14px] hover:bg-accent active:scale-[0.98] transition"
-          >
-            {lang === "my" ? "ရောင်းမည်" : "Start selling"}
-          </Link>
+            <span className="text-gradient-primary">{heroHeadline}</span>
+          </h1>
+          <p className="mt-4 text-[15px] leading-[1.6] text-muted-foreground max-w-[44ch]">
+            {heroSubtitle}
+          </p>
+          <div className="mt-7 flex items-center gap-2">
+            <Link
+              to="/explore"
+              className="inline-flex items-center gap-1.5 px-5 h-11 rounded-full font-semibold text-[14px] text-primary-foreground shadow-glow active:scale-[0.98] transition"
+              style={{ background: "linear-gradient(120deg, var(--primary-glow), var(--primary))" }}
+            >
+              {lang === "my" ? "စတင်ရှာဖွေပါ" : "Explore marketplace"}
+              <ArrowRight className="size-4" strokeWidth={2.2} />
+            </Link>
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-1.5 surface px-5 h-11 rounded-full font-medium text-[14px] text-foreground hover:bg-accent active:scale-[0.98] transition"
+            >
+              {lang === "my" ? "ရောင်းမည်" : "Start selling"}
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -134,9 +154,9 @@ function HomePage() {
                   key={c.id}
                   to="/c/$slug"
                   params={{ slug: c.slug }}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-muted text-foreground text-[13px] font-medium border border-transparent hover:border-border hover:bg-card transition"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full surface text-foreground text-[13px] font-medium hover:border-primary/40 transition"
                 >
-                  <CategoryIcon slug={c.slug} className="size-[14px]" strokeWidth={2} />
+                  <CategoryIcon slug={c.slug} className="size-[14px] text-primary" strokeWidth={2} />
                   {pickLocalized(c, "name", lang)}
                 </Link>
               ))}
@@ -171,16 +191,18 @@ function HomePage() {
           ))}
       </div>
 
-      {/* Trust strip — minimal */}
-      <section className="px-5 pt-10">
+      {/* Trust strip — clean, no backend exposure */}
+      <section className="px-5 pt-12">
         <div className="surface rounded-2xl p-5 grid grid-cols-3 gap-4">
           {[
-            { icon: ShieldCheck, label: lang === "my" ? "လုံခြုံသော ငွေပေးချေမှု" : "Secure payments" },
-            { icon: Sparkles, label: lang === "my" ? "AI စစ်ဆေး" : "AI verified" },
-            { icon: Zap, label: lang === "my" ? "ချက်ချင်းရရှိ" : "Instant delivery" },
+            { icon: Zap, label: lang === "my" ? "လျင်မြန်စွာရရှိ" : "Fast access" },
+            { icon: ShieldCheck, label: lang === "my" ? "ယုံကြည်ရသော Platform" : "Trusted platform" },
+            { icon: Gem, label: lang === "my" ? "ပရီမီယံ အရည်အသွေး" : "Premium quality" },
           ].map(({ icon: Icon, label }) => (
             <div key={label} className="flex flex-col items-start gap-2">
-              <Icon className="size-[18px] text-foreground" strokeWidth={1.75} />
+              <span className="size-9 rounded-xl flex items-center justify-center" style={{ background: "color-mix(in oklab, var(--primary) 14%, transparent)" }}>
+                <Icon className="size-[18px] text-primary" strokeWidth={2} />
+              </span>
               <span className="text-[12px] font-medium text-foreground leading-tight">{label}</span>
             </div>
           ))}
@@ -216,12 +238,12 @@ function BentoFeatured({
       <Link
         to="/p/$slug"
         params={{ slug: hero.slug }}
-        className="col-span-2 group relative aspect-[16/10] rounded-3xl overflow-hidden bg-muted"
+        className="col-span-2 group relative aspect-[16/10] rounded-3xl overflow-hidden surface"
       >
         {hero.thumbnail_url && (
           <img src={hero.thumbnail_url} alt={heroName} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-5 text-white">
           {heroCat && (
             <div className="text-[11px] uppercase tracking-wider font-medium opacity-80 mb-1">

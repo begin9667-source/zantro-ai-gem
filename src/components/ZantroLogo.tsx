@@ -15,10 +15,16 @@ export function ZantroLogo({ size = "md", className }: { size?: Size; className?
       aria-label="Zantro"
       role="img"
     >
-      <rect x="0" y="0" width="32" height="32" rx="8" fill="currentColor" />
+      <defs>
+        <linearGradient id="zantro-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="var(--primary-glow)" />
+          <stop offset="100%" stopColor="var(--primary)" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="32" height="32" rx="9" fill="url(#zantro-grad)" />
       <path
         d="M10 10.5h12l-9 11h9"
-        stroke="var(--background)"
+        stroke="white"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"

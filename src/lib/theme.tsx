@@ -27,10 +27,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const tg = (window as unknown as { Telegram?: { WebApp?: { colorScheme?: string } } }).Telegram?.WebApp;
       let next: "light" | "dark";
       if (theme === "system") {
-        // Default to dark for a premium feel; respect Telegram color scheme when present.
+        // Premium cosmic experience — always dark unless user explicitly chose light.
+        next = "dark";
         if (tg?.colorScheme === "light") next = "light";
-        else if (tg?.colorScheme === "dark") next = "dark";
-        else next = mql.matches ? "dark" : "dark";
       } else next = theme;
 
       setResolved(next);
