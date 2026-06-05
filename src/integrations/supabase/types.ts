@@ -181,6 +181,7 @@ export type Database = {
       }
       categories: {
         Row: {
+          code: string | null
           created_at: string
           description_en: string | null
           description_my: string | null
@@ -194,6 +195,7 @@ export type Database = {
           sort_order: number
         }
         Insert: {
+          code?: string | null
           created_at?: string
           description_en?: string | null
           description_my?: string | null
@@ -207,6 +209,7 @@ export type Database = {
           sort_order?: number
         }
         Update: {
+          code?: string | null
           created_at?: string
           description_en?: string | null
           description_my?: string | null
@@ -218,6 +221,21 @@ export type Database = {
           name_my?: string
           slug?: string
           sort_order?: number
+        }
+        Relationships: []
+      }
+      category_counters: {
+        Row: {
+          code: string
+          last_value: number
+        }
+        Insert: {
+          code: string
+          last_value?: number
+        }
+        Update: {
+          code?: string
+          last_value?: number
         }
         Relationships: []
       }
@@ -676,6 +694,35 @@ export type Database = {
           },
         ]
       }
+      product_likes: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_likes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           category_id: string | null
@@ -693,10 +740,12 @@ export type Database = {
           id: string
           is_featured: boolean
           is_trending: boolean
+          like_count: number
           name_en: string
           name_my: string
           price: number
           product_type: string | null
+          public_id: string | null
           rating_avg: number
           rating_count: number
           sales_count: number
@@ -727,10 +776,12 @@ export type Database = {
           id?: string
           is_featured?: boolean
           is_trending?: boolean
+          like_count?: number
           name_en: string
           name_my: string
           price?: number
           product_type?: string | null
+          public_id?: string | null
           rating_avg?: number
           rating_count?: number
           sales_count?: number
@@ -761,10 +812,12 @@ export type Database = {
           id?: string
           is_featured?: boolean
           is_trending?: boolean
+          like_count?: number
           name_en?: string
           name_my?: string
           price?: number
           product_type?: string | null
+          public_id?: string | null
           rating_avg?: number
           rating_count?: number
           sales_count?: number
@@ -816,6 +869,7 @@ export type Database = {
           theme: string
           updated_at: string
           username: string | null
+          zantro_id: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -843,6 +897,7 @@ export type Database = {
           theme?: string
           updated_at?: string
           username?: string | null
+          zantro_id?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -870,6 +925,7 @@ export type Database = {
           theme?: string
           updated_at?: string
           username?: string | null
+          zantro_id?: string | null
         }
         Relationships: [
           {
@@ -1127,6 +1183,8 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       app_role: "super_admin" | "admin" | "moderator" | "user"
