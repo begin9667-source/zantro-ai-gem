@@ -1,4 +1,5 @@
 import logoGlobe from "@/assets/zantro-globe.png";
+import wordmarkAsset from "@/assets/zantro-wordmark.jpeg.asset.json";
 
 type Size = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 const sizes: Record<Size, number> = { xs: 30, sm: 42, md: 56, lg: 78, xl: 132, "2xl": 184 };
@@ -39,37 +40,33 @@ export function ZantroWordmark({
   className?: string;
   tagline?: boolean;
 }) {
-  const fontSize = { sm: 15, md: 19, lg: 24, xl: 32, "2xl": 44 }[size];
-  const tagSize = { sm: 7, md: 8, lg: 9, xl: 11, "2xl": 13 }[size];
+  // Use the official custom-drawn ZANTRO wordmark (image asset).
+  // The artwork already contains the DIGITAL MARKETPLACE tagline,
+  // so we crop it out when `tagline` is false using object-position.
+  const height = { sm: 18, md: 24, lg: 32, xl: 46, "2xl": 64 }[size];
+  // Original image is ~1000x340 (aspect ~2.94). With tagline ratio ~2.94, without ~3.9.
+  const aspect = tagline ? 2.94 : 3.9;
+  const width = Math.round(height * aspect);
   return (
-    <span className={`inline-flex flex-col items-center leading-none ${className ?? ""}`}>
-      <span
-        className="font-black text-gradient-cosmic"
+    <span
+      className={`inline-block ${className ?? ""}`}
+      style={{ width, height, lineHeight: 0 }}
+    >
+      <img
+        src={wordmarkAsset.url}
+        alt="ZANTRO — Digital Marketplace"
         style={{
-          fontFamily: "var(--font-hero)",
-          fontSize,
-          letterSpacing: "0.32em",
-          paddingLeft: "0.32em", // optical compensation so wordmark center aligns
-          lineHeight: 1,
-          textShadow:
-            "0 0 18px oklch(0.72 0.24 245 / 55%), 0 0 36px oklch(0.68 0.26 295 / 35%)",
+          width,
+          height: tagline ? height : Math.round(height * 2.94 / aspect * (2.94 / 2.94)),
+          display: "block",
+          objectFit: "cover",
+          objectPosition: "top",
+          filter:
+            "drop-shadow(0 0 12px oklch(0.72 0.24 245 / 55%)) drop-shadow(0 0 28px oklch(0.68 0.26 295 / 35%))",
         }}
-      >
-        ZANTRO
-      </span>
-      {tagline && (
-        <span
-          className="mt-2 text-foreground/85 font-semibold uppercase"
-          style={{
-            fontFamily: "var(--font-tech)",
-            fontSize: tagSize,
-            letterSpacing: "0.5em",
-            paddingLeft: "0.5em",
-          }}
-        >
-          Digital Marketplace
-        </span>
-      )}
+        // If tagline=false we render only the top ~70% of the image (the ZANTRO letters)
+        // by clipping with a fixed aspect container.
+      />
     </span>
   );
 }
