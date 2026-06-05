@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -21,6 +22,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as ProfileEditRouteImport } from './routes/profile.edit'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as OrderIdRouteImport } from './routes/order.$id'
 import { Route as CheckoutProductIdRouteImport } from './routes/checkout.$productId'
@@ -31,6 +33,11 @@ import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RewardsRoute = RewardsRouteImport.update({
@@ -88,6 +95,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const ProfileEditRoute = ProfileEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => ProfileRoute,
+} as any)
 const PSlugRoute = PSlugRouteImport.update({
   id: '/p/$slug',
   path: '/p/$slug',
@@ -127,9 +139,10 @@ export interface FileRoutesByFullPath {
   '/favorites': typeof FavoritesRoute
   '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
-  '/profile': typeof ProfileRoute
+  '/profile': typeof ProfileRouteWithChildren
   '/referrals': typeof ReferralsRoute
   '/rewards': typeof RewardsRoute
+  '/settings': typeof SettingsRoute
   '/wallet': typeof WalletRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -137,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/checkout/$productId': typeof CheckoutProductIdRoute
   '/order/$id': typeof OrderIdRoute
   '/p/$slug': typeof PSlugRoute
+  '/profile/edit': typeof ProfileEditRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -146,9 +160,10 @@ export interface FileRoutesByTo {
   '/favorites': typeof FavoritesRoute
   '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
-  '/profile': typeof ProfileRoute
+  '/profile': typeof ProfileRouteWithChildren
   '/referrals': typeof ReferralsRoute
   '/rewards': typeof RewardsRoute
+  '/settings': typeof SettingsRoute
   '/wallet': typeof WalletRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -156,6 +171,7 @@ export interface FileRoutesByTo {
   '/checkout/$productId': typeof CheckoutProductIdRoute
   '/order/$id': typeof OrderIdRoute
   '/p/$slug': typeof PSlugRoute
+  '/profile/edit': typeof ProfileEditRoute
   '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
@@ -167,9 +183,10 @@ export interface FileRoutesById {
   '/favorites': typeof FavoritesRoute
   '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
-  '/profile': typeof ProfileRoute
+  '/profile': typeof ProfileRouteWithChildren
   '/referrals': typeof ReferralsRoute
   '/rewards': typeof RewardsRoute
+  '/settings': typeof SettingsRoute
   '/wallet': typeof WalletRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -177,6 +194,7 @@ export interface FileRoutesById {
   '/checkout/$productId': typeof CheckoutProductIdRoute
   '/order/$id': typeof OrderIdRoute
   '/p/$slug': typeof PSlugRoute
+  '/profile/edit': typeof ProfileEditRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -192,6 +210,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/referrals'
     | '/rewards'
+    | '/settings'
     | '/wallet'
     | '/admin/orders'
     | '/admin/products'
@@ -199,6 +218,7 @@ export interface FileRouteTypes {
     | '/checkout/$productId'
     | '/order/$id'
     | '/p/$slug'
+    | '/profile/edit'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -211,6 +231,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/referrals'
     | '/rewards'
+    | '/settings'
     | '/wallet'
     | '/admin/orders'
     | '/admin/products'
@@ -218,6 +239,7 @@ export interface FileRouteTypes {
     | '/checkout/$productId'
     | '/order/$id'
     | '/p/$slug'
+    | '/profile/edit'
     | '/admin'
   id:
     | '__root__'
@@ -231,6 +253,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/referrals'
     | '/rewards'
+    | '/settings'
     | '/wallet'
     | '/admin/orders'
     | '/admin/products'
@@ -238,6 +261,7 @@ export interface FileRouteTypes {
     | '/checkout/$productId'
     | '/order/$id'
     | '/p/$slug'
+    | '/profile/edit'
     | '/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -249,9 +273,10 @@ export interface RootRouteChildren {
   FavoritesRoute: typeof FavoritesRoute
   NotificationsRoute: typeof NotificationsRoute
   OrdersRoute: typeof OrdersRoute
-  ProfileRoute: typeof ProfileRoute
+  ProfileRoute: typeof ProfileRouteWithChildren
   ReferralsRoute: typeof ReferralsRoute
   RewardsRoute: typeof RewardsRoute
+  SettingsRoute: typeof SettingsRoute
   WalletRoute: typeof WalletRoute
   CSlugRoute: typeof CSlugRoute
   CheckoutProductIdRoute: typeof CheckoutProductIdRoute
@@ -266,6 +291,13 @@ declare module '@tanstack/react-router' {
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rewards': {
@@ -345,6 +377,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/profile/edit': {
+      id: '/profile/edit'
+      path: '/edit'
+      fullPath: '/profile/edit'
+      preLoaderRoute: typeof ProfileEditRouteImport
+      parentRoute: typeof ProfileRoute
+    }
     '/p/$slug': {
       id: '/p/$slug'
       path: '/p/$slug'
@@ -404,6 +443,17 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ProfileRouteChildren {
+  ProfileEditRoute: typeof ProfileEditRoute
+}
+
+const ProfileRouteChildren: ProfileRouteChildren = {
+  ProfileEditRoute: ProfileEditRoute,
+}
+
+const ProfileRouteWithChildren =
+  ProfileRoute._addFileChildren(ProfileRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -412,9 +462,10 @@ const rootRouteChildren: RootRouteChildren = {
   FavoritesRoute: FavoritesRoute,
   NotificationsRoute: NotificationsRoute,
   OrdersRoute: OrdersRoute,
-  ProfileRoute: ProfileRoute,
+  ProfileRoute: ProfileRouteWithChildren,
   ReferralsRoute: ReferralsRoute,
   RewardsRoute: RewardsRoute,
+  SettingsRoute: SettingsRoute,
   WalletRoute: WalletRoute,
   CSlugRoute: CSlugRoute,
   CheckoutProductIdRoute: CheckoutProductIdRoute,
@@ -424,3 +475,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
