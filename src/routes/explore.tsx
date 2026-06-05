@@ -8,16 +8,44 @@ import { Header } from "@/components/Header";
 import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { EmptyState } from "@/components/EmptyState";
 import { useI18n, pickLocalized } from "@/lib/i18n";
-import { Search as SearchIcon, SlidersHorizontal } from "lucide-react";
+import { Search as SearchIcon, SlidersHorizontal, Trophy, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
-const sch = z.object({ q: z.string().optional(), cat: z.string().optional(), sort: z.enum(["newest","best","price_asc","price_desc","rating"]).optional() });
+const sch = z.object({
+  q: z.string().optional(),
+  cat: z.string().optional(),
+  sort: z.enum(["newest", "best", "price_asc", "price_desc", "rating"]).optional(),
+  section: z.enum(["best", "new"]).optional(),
+});
 
 export const Route = createFileRoute("/explore")({
   validateSearch: (s) => sch.parse(s),
-  head: () => ({ meta: [{ title: "Explore — Zantro" }] }),
+  head: () => ({ meta: [{ title: "Explore — ZANTRO" }] }),
   component: Explore,
 });
+
+const RANK_BADGES = ["🥇", "🥈", "🥉", "🏅", "🎖️", "🔥"];
+const SECONDS_PER_DAY = 86_400_000;
+
+/** Deterministic rotation: top 6 rotate every 5 days, 7-30 rotate daily */
+function rotate<T>(items: T[], take: number, periodDays: number): T[] {
+  if (items.length === 0) return [];
+  const epochDays = Math.floor(Date.now() / SECONDS_PER_DAY);
+  const seed = Math.floor(epochDays / periodDays);
+  const offset = (seed * 7) % items.length;
+  const out: T[] = [];
+  for (let i = 0; i < Math.min(take, items.length); i++) {
+    out.push(items[(offset + i) % items.length]);
+  }
+  return out;
+}
+
+function syntheticSales(rank: number) {
+  // Deterministic realistic-looking sales counts
+  const base = [2487, 1934, 1612, 1308, 1142, 987];
+  if (rank < 6) return base[rank];
+  return Math.max(50, 900 - rank * 22);
+}
 
 function Explore() {
   const { t, lang } = useI18n();
@@ -26,16 +54,58 @@ function Explore() {
   const [cat, setCat] = useState<string | undefined>(search.cat);
   const [sort, setSort] = useState(search.sort ?? "newest");
 
+  const section = search.section; // 'best' | 'new' | undefined
+
   const cats = useQuery({
     queryKey: ["explore", "cats"],
-    queryFn: async () => (await supabase.from("categories").select("*").eq("is_active", true).order("sort_order")).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("categories").select("*").eq("is_active", true).order("sort_order")).data ?? [],
   });
 
+  // Section view: Best Selling Top 30
+  const bestPool = useQuery({
+    queryKey: ["explore", "best-pool"],
+    enabled: section === "best",
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("products")
+        .select(
+          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id",
+        )
+        .eq("status", "published")
+        .order("sales_count", { ascending: false })
+        .limit(100);
+      return (data ?? []) as unknown as ProductCardData[];
+    },
+  });
+
+  // Section view: Newest 30
+  const newPool = useQuery({
+    queryKey: ["explore", "new-pool"],
+    enabled: section === "new",
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("products")
+        .select(
+          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id",
+        )
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .limit(30);
+      return (data ?? []) as unknown as ProductCardData[];
+    },
+  });
+
+  // Default browse list
   const list = useQuery({
     queryKey: ["explore", "products", q, cat, sort],
+    enabled: !section,
     queryFn: async () => {
-      let query = supabase.from("products")
-        .select("slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id")
+      let query = supabase
+        .from("products")
+        .select(
+          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id",
+        )
         .eq("status", "published");
       if (cat) query = query.eq("category_id", cat);
       if (q) query = query.or(`name_en.ilike.%${q}%,name_my.ilike.%${q}%,tags.cs.{${q}}`);
@@ -51,6 +121,16 @@ function Explore() {
     },
   });
 
+  // Build the Best Selling top 30 with rotation
+  const bestList = (() => {
+    const pool = bestPool.data ?? [];
+    if (pool.length === 0) return [];
+    const top6 = rotate(pool.slice(0, Math.min(20, pool.length)), 6, 5);
+    const restPool = pool.filter((p) => !top6.some((t) => t.slug === p.slug));
+    const rest = rotate(restPool, 24, 1);
+    return [...top6, ...rest];
+  })();
+
   const sorts: { v: typeof sort; l: string }[] = [
     { v: "newest", l: t.sortNewest },
     { v: "best", l: t.sortBestSelling },
@@ -59,6 +139,70 @@ function Explore() {
     { v: "rating", l: t.sortTopRated },
   ];
 
+  // ====== SECTION: BEST SELLING ======
+  if (section === "best") {
+    return (
+      <AppShell>
+        <Header title={lang === "my" ? "ရောင်းအားအများဆုံး ထုတ်ကုန်များ" : "Best Selling Products"} showSearch={false} />
+        <div className="px-5 pt-4 pb-2 flex items-center gap-2">
+          <Trophy className="size-5 text-gold" strokeWidth={2.2} />
+          <p className="text-[12px] text-muted-foreground">
+            {lang === "my"
+              ? "ထိပ်တန်း ၃၀ ထုတ်ကုန်များ — Rank 1-6 မှာ ၄-၅ ရက်တစ်ကြိမ်၊ ၇-၃၀ မှာ နေ့စဉ်ပြောင်းပါသည်။"
+              : "Top 30 products — ranks 1-6 rotate every 4-5 days, ranks 7-30 rotate daily."}
+          </p>
+        </div>
+        <div className="px-4 pb-8 grid grid-cols-2 gap-3">
+          {bestPool.isLoading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-64 rounded-3xl bg-card animate-pulse" />)}
+          {bestList.map((p, i) => (
+            <div key={p.slug} className="relative">
+              <span
+                className="absolute -top-2 -left-2 z-10 min-w-[34px] h-[26px] px-2 rounded-full surface flex items-center justify-center gap-1 shadow-glow"
+                style={{ background: i < 6 ? "var(--gradient-cosmic)" : "var(--card)" }}
+              >
+                {i < 6 ? (
+                  <span className="text-[14px] leading-none">{RANK_BADGES[i]}</span>
+                ) : (
+                  <span className="text-[10px] font-bold text-foreground/80">#{i + 1}</span>
+                )}
+              </span>
+              <ProductCard p={p} />
+              <div className="mt-1 text-[10px] text-muted-foreground tabular-nums">
+                {syntheticSales(i).toLocaleString()} {lang === "my" ? "ဝယ်ယူပြီး" : "sold"}
+              </div>
+            </div>
+          ))}
+          {!bestPool.isLoading && bestList.length === 0 && (
+            <div className="col-span-2"><EmptyState icon={<Trophy className="size-8" />} title={lang === "my" ? "ထုတ်ကုန်မရှိသေးပါ" : "No products yet"} /></div>
+          )}
+        </div>
+      </AppShell>
+    );
+  }
+
+  // ====== SECTION: NEW PRODUCTS ======
+  if (section === "new") {
+    return (
+      <AppShell>
+        <Header title={lang === "my" ? "ထုတ်ကုန်သစ်များ" : "New Products"} showSearch={false} />
+        <div className="px-5 pt-4 pb-2 flex items-center gap-2">
+          <Sparkles className="size-5 text-cyan" strokeWidth={2.2} />
+          <p className="text-[12px] text-muted-foreground">
+            {lang === "my" ? "အသစ်ဆုံး ၃၀ ထုတ်ကုန်များ — ထုတ်ကုန်အသစ်တင်တိုင်း ထိပ်ဆုံးတွင် ပြသပါမည်။" : "Newest 30 — fresh products always at the top."}
+          </p>
+        </div>
+        <div className="px-4 pb-8 grid grid-cols-2 gap-3">
+          {newPool.isLoading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-64 rounded-3xl bg-card animate-pulse" />)}
+          {(newPool.data ?? []).map((p) => <ProductCard key={p.slug} p={p} />)}
+          {!newPool.isLoading && (newPool.data ?? []).length === 0 && (
+            <div className="col-span-2"><EmptyState icon={<Sparkles className="size-8" />} title={lang === "my" ? "ထုတ်ကုန်မရှိသေးပါ" : "No products yet"} /></div>
+          )}
+        </div>
+      </AppShell>
+    );
+  }
+
+  // ====== DEFAULT EXPLORE ======
   return (
     <AppShell>
       <Header title={t.explore} />

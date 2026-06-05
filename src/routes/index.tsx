@@ -4,296 +4,237 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { Header } from "@/components/Header";
 import { ProductCard, type ProductCardData } from "@/components/ProductCard";
-import { SectionTitle } from "@/components/SectionTitle";
-import { CategoryIcon } from "@/components/CategoryIcon";
-import { useI18n, pickLocalized } from "@/lib/i18n";
-import { ArrowRight, ArrowUpRight, Zap, ShieldCheck, Gem, Gift, Users, Sparkles } from "lucide-react";
-import { ZantroCoin } from "@/components/ZantroCoin";
+import { ZantroLogo, ZantroWordmark } from "@/components/ZantroLogo";
+import { useI18n } from "@/lib/i18n";
+import {
+  ArrowRight,
+  Sparkles,
+  Boxes,
+  ShieldCheck,
+  CreditCard,
+  Zap,
+  Lock,
+  type LucideIcon,
+} from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Zantro — Premium digital products, tools & knowledge" },
+      { title: "ZANTRO — Digital Marketplace" },
       {
         name: "description",
         content:
-          "Zantro is a premium digital marketplace for prompts, templates, software, courses and digital assets. Create. Learn. Grow.",
+          "ZANTRO — premium digital marketplace for Myanmar. Products, tools, templates and knowledge in one cosmic ecosystem.",
       },
     ],
   }),
   component: HomePage,
 });
 
-function HomePage() {
-  const { t, lang } = useI18n();
+const PRODUCT_COLS =
+  "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(slug,name_my,name_en,icon)";
 
-  const featured = useQuery({
-    queryKey: ["home", "featured"],
+function HomePage() {
+  const { lang } = useI18n();
+
+  const popular = useQuery({
+    queryKey: ["home", "popular4"],
     queryFn: async () => {
       const { data } = await supabase
         .from("products")
-        .select(
-          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(slug,name_my,name_en,icon)",
-        )
+        .select(PRODUCT_COLS)
         .eq("status", "published")
-        .eq("is_featured", true)
-        .limit(6);
+        .order("sales_count", { ascending: false })
+        .limit(4);
       return (data ?? []) as unknown as (ProductCardData & {
         categories: ProductCardData["category"];
       })[];
     },
   });
 
-  const trending = useQuery({
-    queryKey: ["home", "trending"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("products")
-        .select(
-          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(slug,name_my,name_en,icon)",
-        )
-        .eq("status", "published")
-        .order("sales_count", { ascending: false })
-        .limit(6);
-      return (data ?? []) as unknown as (ProductCardData & { categories: ProductCardData["category"] })[];
-    },
-  });
-
   const newest = useQuery({
-    queryKey: ["home", "newest"],
+    queryKey: ["home", "newest4"],
     queryFn: async () => {
       const { data } = await supabase
         .from("products")
-        .select(
-          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(slug,name_my,name_en,icon)",
-        )
+        .select(PRODUCT_COLS)
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(4);
-      return (data ?? []) as unknown as (ProductCardData & { categories: ProductCardData["category"] })[];
+      return (data ?? []) as unknown as (ProductCardData & {
+        categories: ProductCardData["category"];
+      })[];
     },
   });
 
-  const cats = useQuery({
-    queryKey: ["home", "cats"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("categories")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order");
-      return data ?? [];
-    },
-  });
-
-  const heroHeadline = lang === "my" ? "ဖန်တီး။ လေ့လာ။ တိုးတက်။" : "Create. Learn. Grow.";
-  const heroSubtitle =
+  const heroDesc =
     lang === "my"
-      ? "Premium digital products, software, templates, prompts, courses နှင့် digital assets များကို ဂြိုဟ်တုတစ်ခုထဲတွင်။"
-      : "Premium digital products, software, templates, prompts, courses and digital assets in one ecosystem.";
+      ? "အရည်အသွေးမြင့် Digital Products များ၊ အသုံးဝင်သော Tools များ၊ အလုပ်အကိုင်လွယ်ကူပြီး မြှင့်တင်ပေးသော Templates များနှင့် တန်ဖိုးရှိသော Knowledge များစွာကို ZANTRO တစ်နေရာတည်းတွင် ဝယ်ယူနိုင်ပါပြီ။"
+      : "Premium digital products, powerful tools, productivity-boosting templates and valuable knowledge — all in one ZANTRO ecosystem.";
+
+  const featureCards: { icon: LucideIcon; label_my: string; label_en: string }[] = [
+    { icon: Sparkles, label_my: "ခေတ်မီဈေးကွက်", label_en: "Modern marketplace" },
+    { icon: Boxes, label_my: "ထုတ်ကုန်စုံလင်", label_en: "Wide selection" },
+    { icon: ShieldCheck, label_my: "ယုံကြည်စိတ်ချ", label_en: "Trusted" },
+    { icon: CreditCard, label_my: "ပေးချေလွယ်ကူ", label_en: "Easy payments" },
+    { icon: Zap, label_my: "ချက်ချင်းရယူ", label_en: "Instant delivery" },
+  ];
+
+  const trustCards: { icon: LucideIcon; label_my: string; label_en: string }[] = [
+    { icon: Boxes, label_my: "ထုတ်ကုန်စုံလင်", label_en: "Wide selection" },
+    { icon: ShieldCheck, label_my: "ယုံကြည်စိတ်ချ", label_en: "Trusted" },
+    { icon: CreditCard, label_my: "ပေးချေလွယ်ကူ", label_en: "Easy payments" },
+    { icon: Zap, label_my: "ချက်ချင်းရယူ", label_en: "Instant delivery" },
+    { icon: Lock, label_my: "လုံခြုံစိတ်ချရ", label_en: "Secure" },
+  ];
 
   return (
     <AppShell>
-      <Header />
+      <Header showSearch />
 
-      {/* COSMIC HERO — DIGITAL MARKETPLACES */}
-      <section className="relative px-5 pt-8 pb-10 bg-hero overflow-hidden">
+      {/* HERO */}
+      <section className="relative px-5 pt-6 pb-8 bg-hero overflow-hidden">
         <div className="starfield" />
-        <div className="ambient-orb" style={{ width: 360, height: 360, top: -140, right: -100, background: "var(--electric)", opacity: 0.55 }} />
-        <div className="ambient-orb" style={{ width: 280, height: 280, top: 40, left: -110, background: "var(--magenta)", opacity: 0.4 }} />
-        <div className="ambient-orb" style={{ width: 220, height: 220, bottom: -80, right: 20, background: "var(--cyan)", opacity: 0.3 }} />
+        <div className="ambient-orb" style={{ width: 360, height: 360, top: -160, right: -100, background: "var(--electric)", opacity: 0.55 }} />
+        <div className="ambient-orb" style={{ width: 280, height: 280, top: 60, left: -110, background: "var(--magenta)", opacity: 0.4 }} />
 
-        <div className="relative">
-          <div className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full glass text-[11px] font-medium text-foreground/90 mb-5">
-            <Sparkles className="size-3 text-cyan" strokeWidth={2.4} />
-            {lang === "my" ? "ပရီမီယံ Digital Ecosystem" : "Premium digital ecosystem"}
+        <div className="relative flex flex-col items-center text-center">
+          <ZantroLogo size="xl" glow />
+          <div className="mt-3">
+            <ZantroWordmark size="lg" />
           </div>
+
           <h1
-            className="font-extrabold text-[34px] leading-[1.02] tracking-[-0.03em] uppercase"
-            style={{ fontFamily: "var(--font-display)", letterSpacing: "0.01em" }}
+            className="mt-5 text-[30px] leading-[1.05] tracking-[0.06em] uppercase"
+            style={{
+              fontFamily: "var(--font-hero)",
+              background: "linear-gradient(135deg, oklch(0.86 0.18 200), oklch(0.72 0.24 245) 40%, oklch(0.68 0.26 295) 70%, oklch(0.72 0.3 340))",
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              color: "transparent",
+              textShadow: "0 0 32px oklch(0.72 0.24 245 / 25%)",
+            }}
           >
-            <span className="text-gradient-cosmic">DIGITAL</span>
+            Digital
             <br />
-            <span className="text-gradient-cosmic">MARKETPLACES</span>
+            Marketplaces
           </h1>
-          <p className="mt-4 text-[14.5px] leading-[1.6] text-muted-foreground max-w-[44ch]">
-            {heroSubtitle}
+
+          <p className="mt-5 text-[13.5px] leading-[1.75] text-muted-foreground max-w-[44ch]">
+            {heroDesc}
           </p>
-          <div className="mt-6 text-[13px] text-foreground/80 italic font-medium">
-            {heroHeadline}
-          </div>
-          <div className="mt-6 flex items-center gap-2">
-            <Link
-              to="/explore"
-              className="inline-flex items-center gap-1.5 px-5 h-11 rounded-full font-semibold text-[14px] text-white shadow-glow active:scale-[0.98] transition bg-cosmic"
-            >
-              {lang === "my" ? "စတင်ရှာဖွေပါ" : "Enter marketplace"}
-              <ArrowRight className="size-4" strokeWidth={2.4} />
-            </Link>
-            <Link
-              to="/rewards"
-              className="inline-flex items-center gap-1.5 glass px-4 h-11 rounded-full font-medium text-[13px] text-foreground hover:border-electric/50 active:scale-[0.98] transition"
-            >
-              <Gift className="size-4 text-cyan" strokeWidth={2.2} />
-              {lang === "my" ? "နေ့စဉ်ဆုလာဘ်" : "Daily rewards"}
-            </Link>
-          </div>
         </div>
-      </section>
 
-      {/* COIN + REFERRAL QUICK CARDS */}
-      <section className="px-5 pt-2 grid grid-cols-2 gap-3">
-        <Link
-          to="/wallet"
-          className="relative surface rounded-2xl p-3.5 overflow-hidden group active:scale-[0.98] transition"
-        >
-          <div className="ambient-orb" style={{ width: 120, height: 120, top: -40, right: -30, background: "var(--gold)", opacity: 0.45 }} />
-          <div className="relative flex items-center gap-2.5">
-            <ZantroCoin size="md" />
-            <div className="min-w-0">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">ZANTRO Coin</div>
-              <div className="text-[15px] font-bold text-foreground leading-tight">
-                {lang === "my" ? "သင်၏ Wallet" : "Your wallet"}
-              </div>
-            </div>
-          </div>
-        </Link>
-        <Link
-          to="/referrals"
-          className="relative surface rounded-2xl p-3.5 overflow-hidden group active:scale-[0.98] transition"
-        >
-          <div className="ambient-orb" style={{ width: 120, height: 120, top: -40, right: -30, background: "var(--electric)", opacity: 0.4 }} />
-          <div className="relative flex items-center gap-2.5">
-            <span className="size-9 rounded-xl bg-cosmic flex items-center justify-center shadow-glow">
-              <Users className="size-4 text-white" strokeWidth={2.4} />
-            </span>
-            <div className="min-w-0">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Refer & earn</div>
-              <div className="text-[15px] font-bold text-foreground leading-tight">
-                {lang === "my" ? "50 ZC / လူတစ်ဦး" : "50 ZC / friend"}
-              </div>
-            </div>
-          </div>
-        </Link>
-      </section>
-
-      {/* Categories — refined chips */}
-      {(cats.data?.length ?? 0) > 0 && (
-        <section className="px-5 pt-2">
-          <div className="overflow-x-auto hide-scrollbar -mx-5 px-5">
-            <div className="flex gap-2 pb-1 w-max">
-              {(cats.data ?? []).map((c) => (
-                <Link
-                  key={c.id}
-                  to="/c/$slug"
-                  params={{ slug: c.slug }}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full surface text-foreground text-[13px] font-medium hover:border-primary/40 transition"
-                >
-                  <CategoryIcon slug={c.slug} className="size-[14px] text-primary" strokeWidth={2} />
-                  {pickLocalized(c, "name", lang)}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Featured — bento */}
-      {(featured.data?.length ?? 0) > 0 && (
-        <>
-          <SectionTitle title={t.featured} viewAllTo="/explore" viewAllText={t.viewAll} />
-          <div className="px-5">
-            <BentoFeatured items={featured.data ?? []} lang={lang} />
-          </div>
-        </>
-      )}
-
-      {/* Trending */}
-      <SectionTitle title={t.trending} viewAllTo="/explore" viewAllText={t.viewAll} />
-      <div className="px-5 grid grid-cols-2 gap-x-4 gap-y-7">
-        {(trending.data ?? []).map((p) => (
-          <ProductCard key={p.slug} p={{ ...p, category: p.categories ?? null }} />
-        ))}
-        {trending.isLoading &&
-          Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="space-y-3">
-              <div className="aspect-square rounded-2xl skeleton" />
-              <div className="h-3 w-2/3 skeleton" />
-              <div className="h-3 w-1/3 skeleton" />
-            </div>
-          ))}
-      </div>
-
-      {/* Trust strip — clean, no backend exposure */}
-      <section className="px-5 pt-12">
-        <div className="surface rounded-2xl p-5 grid grid-cols-3 gap-4">
-          {[
-            { icon: Zap, label: lang === "my" ? "လျင်မြန်စွာရရှိ" : "Fast access" },
-            { icon: ShieldCheck, label: lang === "my" ? "ယုံကြည်ရသော Platform" : "Trusted platform" },
-            { icon: Gem, label: lang === "my" ? "ပရီမီယံ အရည်အသွေး" : "Premium quality" },
-          ].map(({ icon: Icon, label }) => (
-            <div key={label} className="flex flex-col items-start gap-2">
-              <span className="size-9 rounded-xl flex items-center justify-center" style={{ background: "color-mix(in oklab, var(--primary) 14%, transparent)" }}>
-                <Icon className="size-[18px] text-primary" strokeWidth={2} />
+        {/* 5 premium feature cards */}
+        <div className="mt-7 grid grid-cols-5 gap-2">
+          {featureCards.map(({ icon: Icon, label_my, label_en }) => (
+            <div
+              key={label_en}
+              className="surface rounded-2xl p-2 flex flex-col items-center gap-1.5 text-center hover:border-electric/40 transition"
+            >
+              <span
+                className="size-9 rounded-xl flex items-center justify-center shadow-glow"
+                style={{ background: "var(--gradient-cosmic)" }}
+              >
+                <Icon className="size-[16px] text-white" strokeWidth={2.2} />
               </span>
-              <span className="text-[12px] font-medium text-foreground leading-tight">{label}</span>
+              <span className="text-[9.5px] leading-tight font-medium text-foreground/85">
+                {lang === "my" ? label_my : label_en}
+              </span>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Newest */}
-      <SectionTitle title={t.newArrivals} viewAllTo="/explore" viewAllText={t.viewAll} />
-      <div className="px-5 grid grid-cols-2 gap-x-4 gap-y-7 pb-16">
-        {(newest.data ?? []).map((p) => (
-          <ProductCard key={p.slug} p={{ ...p, category: p.categories ?? null }} />
-        ))}
-      </div>
+      {/* Section 1 — Popular */}
+      <section className="px-5 pt-8">
+        <SectionHeader title={lang === "my" ? "ရေပန်းစားသော ထုတ်ကုန်များ" : "Popular products"} />
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 mt-4">
+          {(popular.data ?? []).map((p) => (
+            <ProductCard key={p.slug} p={{ ...p, category: p.categories ?? null }} />
+          ))}
+          {popular.isLoading &&
+            Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="space-y-3">
+                <div className="aspect-square rounded-2xl skeleton" />
+                <div className="h-3 w-2/3 skeleton" />
+              </div>
+            ))}
+        </div>
+        <Link
+          to="/explore"
+          search={{ section: "best" } as never}
+          className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-electric hover:text-cyan transition"
+        >
+          {lang === "my" ? "နောက်ထပ်ထုတ်ကုန်များ" : "More products"}
+          <ArrowRight className="size-4" strokeWidth={2.4} />
+        </Link>
+      </section>
+
+      {/* Section 2 — New */}
+      <section className="px-5 pt-10">
+        <SectionHeader title={lang === "my" ? "ထုတ်ကုန်သစ်များ" : "New products"} />
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 mt-4">
+          {(newest.data ?? []).map((p) => (
+            <ProductCard key={p.slug} p={{ ...p, category: p.categories ?? null }} />
+          ))}
+        </div>
+        <Link
+          to="/explore"
+          search={{ section: "new" } as never}
+          className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-electric hover:text-cyan transition"
+        >
+          {lang === "my" ? "နောက်ထပ်ထုတ်ကုန်များ" : "More products"}
+          <ArrowRight className="size-4" strokeWidth={2.4} />
+        </Link>
+      </section>
+
+      {/* Trust indicators (5) */}
+      <section className="px-5 pt-12">
+        <div className="surface rounded-3xl p-5">
+          <div className="grid grid-cols-5 gap-2">
+            {trustCards.map(({ icon: Icon, label_my, label_en }) => (
+              <div key={label_en} className="flex flex-col items-center text-center gap-2">
+                <span
+                  className="size-10 rounded-xl flex items-center justify-center"
+                  style={{ background: "color-mix(in oklab, var(--primary) 18%, transparent)" }}
+                >
+                  <Icon className="size-[18px] text-primary-glow" strokeWidth={2} />
+                </span>
+                <span className="text-[10px] leading-tight font-medium text-foreground/85">
+                  {lang === "my" ? label_my : label_en}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Brand footer */}
+      <section className="px-5 pt-14 pb-8 flex flex-col items-center text-center">
+        <ZantroLogo size="lg" glow />
+        <div className="mt-3">
+          <ZantroWordmark size="md" tagline />
+        </div>
+        <p className="mt-4 text-[10px] uppercase tracking-[0.3em] text-muted-foreground/70">
+          © {new Date().getFullYear()} ZANTRO
+        </p>
+      </section>
     </AppShell>
   );
 }
 
-function BentoFeatured({
-  items,
-  lang,
-}: {
-  items: (ProductCardData & { categories?: ProductCardData["category"] })[];
-  lang: "my" | "en";
-}) {
-  if (items.length === 0) return null;
-  const hero = items[0];
-  const rest = items.slice(1, 5);
-  const heroName = pickLocalized(hero, "name", lang);
-  const heroCat = hero.categories ? pickLocalized(hero.categories, "name", lang) : null;
-
+function SectionHeader({ title }: { title: string }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <Link
-        to="/p/$slug"
-        params={{ slug: hero.slug }}
-        className="col-span-2 group relative aspect-[16/10] rounded-3xl overflow-hidden surface"
+    <div className="flex items-center gap-3">
+      <span className="size-1.5 rounded-full bg-cosmic shadow-glow" />
+      <h2
+        className="text-[17px] font-bold text-foreground tracking-[0.02em]"
+        style={{ fontFamily: "var(--font-tech)" }}
       >
-        {hero.thumbnail_url && (
-          <img src={hero.thumbnail_url} alt={heroName} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-          {heroCat && (
-            <div className="text-[11px] uppercase tracking-wider font-medium opacity-80 mb-1">
-              {heroCat}
-            </div>
-          )}
-          <div className="flex items-end justify-between gap-3">
-            <h3 className="text-[20px] font-semibold leading-tight tracking-tight line-clamp-2 max-w-[80%]">
-              {heroName}
-            </h3>
-            <ArrowUpRight className="size-5 shrink-0 opacity-90 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" strokeWidth={2} />
-          </div>
-        </div>
-      </Link>
-      {rest.map((p) => (
-        <ProductCard key={p.slug} p={{ ...p, category: p.categories ?? null }} />
-      ))}
+        {title}
+      </h2>
+      <div className="flex-1 h-px bg-gradient-to-r from-border to-transparent" />
     </div>
   );
 }
