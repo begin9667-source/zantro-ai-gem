@@ -105,9 +105,20 @@ export function Header({
       {showSearch && (
         <div className="px-5 pb-3">
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              navigate({ to: "/explore", search: { q } as never });
+              const v = q.trim();
+              // Jump-to-id if matches XX-NNNN pattern (TT-0001, FB-12, etc.)
+              const m = v.toUpperCase().match(/^([A-Z]{2})-?(\d+)$/);
+              if (m) {
+                const norm = `${m[1]}-${m[2].padStart(4, "0")}`;
+                const { data } = await supabase.from("products").select("slug").eq("public_id", norm).maybeSingle();
+                if (data?.slug) {
+                  navigate({ to: "/p/$slug", params: { slug: data.slug } });
+                  return;
+                }
+              }
+              navigate({ to: "/explore", search: { q: v } as never });
             }}
             className="relative"
           >
