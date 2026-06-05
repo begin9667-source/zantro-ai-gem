@@ -1,4 +1,4 @@
-import { createFileRoute, useSearch } from "@tanstack/react-router";
+import { createFileRoute, useSearch, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
@@ -8,7 +8,7 @@ import { Header } from "@/components/Header";
 import { ProductCard, type ProductCardData } from "@/components/ProductCard";
 import { EmptyState } from "@/components/EmptyState";
 import { useI18n, pickLocalized } from "@/lib/i18n";
-import { Search as SearchIcon, SlidersHorizontal, Trophy, Sparkles } from "lucide-react";
+import { Search as SearchIcon, SlidersHorizontal, Trophy, Sparkles, ChevronLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 const sch = z.object({
@@ -50,6 +50,11 @@ function syntheticSales(rank: number) {
 function Explore() {
   const { t, lang } = useI18n();
   const search = useSearch({ from: "/explore" });
+  const router = useRouter();
+  const goBack = () => {
+    if (window.history.length > 1) router.history.back();
+    else router.navigate({ to: "/" });
+  };
   const [q, setQ] = useState(search.q ?? "");
   const [cat, setCat] = useState<string | undefined>(search.cat);
   const [sort, setSort] = useState(search.sort ?? "newest");
@@ -143,8 +148,23 @@ function Explore() {
   if (section === "best") {
     return (
       <AppShell>
-        <Header title={lang === "my" ? "ရောင်းအားအများဆုံး ထုတ်ကုန်များ" : "Best Selling Products"} showSearch={false} />
-        <div className="px-4 pt-4 pb-8 grid grid-cols-2 gap-3">
+        <div className="px-4 pt-4 pb-3 flex items-center gap-2">
+          <button
+            onClick={goBack}
+            className="h-10 pl-2 pr-3 inline-flex items-center gap-1.5 rounded-full surface hover:border-electric/40 active:scale-[0.97] transition shadow-glow"
+            aria-label="Back"
+          >
+            <ChevronLeft className="size-5" strokeWidth={2.4} />
+            <span className="text-[13px] font-semibold">{lang === "my" ? "နောက်" : "Back"}</span>
+          </button>
+        </div>
+        <h1
+          className="px-4 pb-3 text-[20px] font-extrabold tracking-tight text-foreground"
+          style={{ fontFamily: "var(--font-tech)" }}
+        >
+          {lang === "my" ? "ရေပန်းစားသော ထုတ်ကုန်များ" : "Popular Products"}
+        </h1>
+        <div className="px-4 pb-8 grid grid-cols-2 gap-3">
           {bestPool.isLoading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-64 rounded-3xl bg-card animate-pulse" />)}
           {bestList.map((p, i) => (
             <div key={p.slug} className="relative">
@@ -176,8 +196,23 @@ function Explore() {
   if (section === "new") {
     return (
       <AppShell>
-        <Header title={lang === "my" ? "ထုတ်ကုန်သစ်များ" : "New Products"} showSearch={false} />
-        <div className="px-4 pt-4 pb-8 grid grid-cols-2 gap-3">
+        <div className="px-4 pt-4 pb-3 flex items-center gap-2">
+          <button
+            onClick={goBack}
+            className="h-10 pl-2 pr-3 inline-flex items-center gap-1.5 rounded-full surface hover:border-electric/40 active:scale-[0.97] transition shadow-glow"
+            aria-label="Back"
+          >
+            <ChevronLeft className="size-5" strokeWidth={2.4} />
+            <span className="text-[13px] font-semibold">{lang === "my" ? "နောက်" : "Back"}</span>
+          </button>
+        </div>
+        <h1
+          className="px-4 pb-3 text-[20px] font-extrabold tracking-tight text-foreground"
+          style={{ fontFamily: "var(--font-tech)" }}
+        >
+          {lang === "my" ? "ထုတ်ကုန်သစ်များ" : "New Products"}
+        </h1>
+        <div className="px-4 pb-8 grid grid-cols-2 gap-3">
           {newPool.isLoading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-64 rounded-3xl bg-card animate-pulse" />)}
           {(newPool.data ?? []).map((p) => <ProductCard key={p.slug} p={p} />)}
           {!newPool.isLoading && (newPool.data ?? []).length === 0 && (
