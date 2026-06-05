@@ -1,10 +1,30 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Home, Compass, Heart, ShoppingBag, User } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useAuth } from "@/lib/use-auth";
 import { TelegramSupport } from "@/components/TelegramSupport";
-import type { ReactNode } from "react";
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  const nav = useNavigate();
+  const loc = useLocation();
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user && !loc.pathname.startsWith("/auth")) {
+      nav({ to: "/auth", search: { redirect: loc.pathname } as never, replace: true });
+    }
+  }, [user, loading, loc.pathname, nav]);
+
+  if (loading || !user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="size-10 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <main className="pb-24 safe-top">{children}</main>

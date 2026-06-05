@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, useSearch, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,22 +9,25 @@ import { useI18n } from "@/lib/i18n";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/use-auth";
-import { useEffect } from "react";
+import { ZantroLogo, ZantroWordmark } from "@/components/ZantroLogo";
+import { Mail, LogIn, UserPlus } from "lucide-react";
 
 const search = z.object({ redirect: z.string().optional() });
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s) => search.parse(s),
-  head: () => ({ meta: [{ title: "Sign in — Zantro" }] }),
+  head: () => ({ meta: [{ title: "ZANTRO — Sign in to Digital Marketplace" }] }),
   component: AuthPage,
 });
 
+type Mode = "menu" | "signin" | "signup";
+
 function AuthPage() {
-  const { t, lang } = useI18n();
+  const { lang } = useI18n();
   const { user } = useAuth();
   const nav = useNavigate();
   const { redirect } = useSearch({ from: "/auth" });
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<Mode>("menu");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -66,64 +69,118 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -left-24 size-80 rounded-full bg-primary/30 blur-3xl" />
-        <div className="absolute bottom-0 -right-20 size-80 rounded-full bg-gold/30 blur-3xl" />
-      </div>
-      <div className="flex-1 flex flex-col justify-center px-6 py-8 max-w-md mx-auto w-full">
-        <Link to="/" className="self-center mb-6 flex items-center gap-2">
-          <div className="size-12 rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-glow flex items-center justify-center text-primary-foreground font-black text-2xl">Z</div>
-          <span className="font-black text-2xl">{t.appName}</span>
-        </Link>
-        <div className="glass-strong rounded-3xl p-6 shadow-soft">
-          <h1 className="font-black text-2xl text-center">
-            {mode === "signin" ? t.signIn : t.signUp}
-          </h1>
-          <p className="text-xs text-muted-foreground text-center mt-1">{t.tagline}</p>
+    <div className="min-h-screen flex flex-col bg-background relative overflow-hidden">
+      <div className="starfield" />
+      <div className="ambient-orb" style={{ width: 420, height: 420, top: -160, right: -120, background: "var(--electric)", opacity: 0.45 }} />
+      <div className="ambient-orb" style={{ width: 340, height: 340, top: 80, left: -140, background: "var(--magenta)", opacity: 0.4 }} />
+      <div className="ambient-orb" style={{ width: 260, height: 260, bottom: -80, right: 20, background: "var(--primary)", opacity: 0.35 }} />
 
-          <Button onClick={handleGoogle} className="w-full mt-5 bg-card text-foreground hover:bg-accent border border-border" size="lg">
-            <svg viewBox="0 0 24 24" className="size-4 mr-2"><path fill="#4285F4" d="M22.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.32z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09A6.94 6.94 0 0 1 5.47 12c0-.73.13-1.43.36-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
-            {t.continueWithGoogle}
-          </Button>
-
-          <div className="flex items-center gap-3 my-4 text-xs text-muted-foreground">
-            <div className="flex-1 h-px bg-border" />or<div className="flex-1 h-px bg-border" />
-          </div>
-
-          <form onSubmit={handleEmail} className="space-y-3">
-            {mode === "signup" && (
-              <div>
-                <Label>{lang === "my" ? "နာမည်" : "Display name"}</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ko Min" />
-              </div>
-            )}
-            <div>
-              <Label>{t.email}</Label>
-              <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-            </div>
-            <div>
-              <Label>{t.password}</Label>
-              <Input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-            </div>
-            <Button type="submit" disabled={loading} className="w-full" size="lg">
-              {loading ? t.loading : mode === "signin" ? t.signIn : t.signUp}
-            </Button>
-          </form>
-
-          <div className="text-center text-xs mt-4">
-            {mode === "signin" ? (
-              <button onClick={() => setMode("signup")} className="text-primary font-semibold">
-                {lang === "my" ? "အကောင့်အသစ်ဖန်တီးရန်" : "Create new account"}
-              </button>
-            ) : (
-              <button onClick={() => setMode("signin")} className="text-primary font-semibold">
-                {lang === "my" ? "လက်ရှိအကောင့်ဖြင့်ဝင်ရန်" : "Already have an account"}
-              </button>
-            )}
+      <div className="flex-1 flex flex-col justify-center px-6 py-10 max-w-md mx-auto w-full relative z-10">
+        {/* Brand */}
+        <div className="flex flex-col items-center text-center mb-8">
+          <ZantroLogo size="xl" glow />
+          <div className="mt-4">
+            <ZantroWordmark size="xl" tagline />
           </div>
         </div>
-        <Link to="/" className="text-center text-xs text-muted-foreground mt-4">← {t.backToHome}</Link>
+
+        {/* Card */}
+        <div className="glass-strong rounded-3xl p-6 shadow-glow">
+          {mode === "menu" && (
+            <div className="space-y-3">
+              <h1
+                className="text-center font-bold text-[20px] text-foreground tracking-wide"
+                style={{ fontFamily: "var(--font-tech)" }}
+              >
+                {lang === "my" ? "ZANTRO သို့ ကြိုဆိုပါသည်" : "Welcome to ZANTRO"}
+              </h1>
+              <p className="text-center text-[12.5px] text-muted-foreground leading-relaxed px-2">
+                {lang === "my"
+                  ? "ZANTRO သည် မြန်မာအသုံးပြုသူများကို နိုင်ငံတကာ digital marketplace များနှင့်တူသော ခေတ်မီ digital products နှင့် services များကို လွယ်ကူစွာ ဝင်ရောက်အသုံးပြုနိုင်ရန် ပံ့ပိုးပေးပါသည်။"
+                  : "ZANTRO helps Myanmar users easily access modern digital products and services similar to international marketplaces."}
+              </p>
+
+              <button
+                onClick={handleGoogle}
+                className="w-full h-12 mt-4 rounded-xl bg-white text-black font-semibold text-[14px] flex items-center justify-center gap-2 active:scale-[0.98] transition"
+              >
+                <svg viewBox="0 0 24 24" className="size-4"><path fill="#4285F4" d="M22.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.32z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09A6.94 6.94 0 0 1 5.47 12c0-.73.13-1.43.36-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+                {lang === "my" ? "Google ဖြင့်ဆက်လုပ်ရန်" : "Continue with Google"}
+              </button>
+
+              <button
+                onClick={() => setMode("signup")}
+                className="w-full h-12 rounded-xl bg-cosmic text-white font-semibold text-[14px] flex items-center justify-center gap-2 shadow-glow active:scale-[0.98] transition"
+              >
+                <UserPlus className="size-4" strokeWidth={2.4} />
+                {lang === "my" ? "Email ဖြင့်အကောင့်ဖွင့်ရန်" : "Sign up with Email"}
+              </button>
+
+              <button
+                onClick={() => setMode("signin")}
+                className="w-full h-12 rounded-xl surface text-foreground font-semibold text-[14px] flex items-center justify-center gap-2 active:scale-[0.98] transition hover:border-electric/40"
+              >
+                <LogIn className="size-4" strokeWidth={2.4} />
+                {lang === "my" ? "လက်ရှိအကောင့်ဖြင့်ဝင်ရန်" : "Sign in to existing account"}
+              </button>
+            </div>
+          )}
+
+          {mode !== "menu" && (
+            <form onSubmit={handleEmail} className="space-y-3">
+              <button
+                type="button"
+                onClick={() => setMode("menu")}
+                className="text-xs text-muted-foreground hover:text-foreground"
+              >
+                ← {lang === "my" ? "နောက်ပြန်" : "Back"}
+              </button>
+              <h2
+                className="font-bold text-[18px] text-foreground"
+                style={{ fontFamily: "var(--font-tech)", letterSpacing: "0.04em" }}
+              >
+                {mode === "signin"
+                  ? lang === "my" ? "ဝင်ရောက်ရန်" : "Sign in"
+                  : lang === "my" ? "အကောင့်အသစ်ဖွင့်ရန်" : "Create account"}
+              </h2>
+              {mode === "signup" && (
+                <div>
+                  <Label>{lang === "my" ? "နာမည်" : "Display name"}</Label>
+                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ko Min" />
+                </div>
+              )}
+              <div>
+                <Label>{lang === "my" ? "အီးမေးလ်" : "Email"}</Label>
+                <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+              </div>
+              <div>
+                <Label>{lang === "my" ? "လျှို့ဝှက်နံပါတ်" : "Password"}</Label>
+                <Input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+              </div>
+              <Button type="submit" disabled={loading} className="w-full h-12 bg-cosmic shadow-glow text-white" size="lg">
+                <Mail className="size-4 mr-2" />
+                {loading ? (lang === "my" ? "ဖွင့်နေသည်..." : "Loading...") : mode === "signin"
+                  ? lang === "my" ? "ဝင်ရောက်" : "Sign in"
+                  : lang === "my" ? "အကောင့်ဖွင့်" : "Create account"}
+              </Button>
+            </form>
+          )}
+        </div>
+
+        {/* Footer links */}
+        <div className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[11px] text-muted-foreground">
+          {[
+            { label: lang === "my" ? "Privacy Policy" : "Privacy", to: "/privacy" },
+            { label: lang === "my" ? "Terms of Service" : "Terms", to: "/terms" },
+            { label: lang === "my" ? "Support" : "Support", to: "/support" },
+            { label: lang === "my" ? "Contact" : "Contact", to: "/contact" },
+            { label: lang === "my" ? "About ZANTRO" : "About", to: "/about" },
+          ].map((l) => (
+            <Link key={l.to} to={l.to} className="hover:text-foreground transition">
+              {l.label}
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );
