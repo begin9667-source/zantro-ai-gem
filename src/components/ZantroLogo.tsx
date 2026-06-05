@@ -40,32 +40,57 @@ export function ZantroWordmark({
   className?: string;
   tagline?: boolean;
 }) {
-  // Use the official custom-drawn ZANTRO wordmark (image asset).
-  // The artwork already contains the DIGITAL MARKETPLACE tagline,
-  // so we crop it out when `tagline` is false using object-position.
-  const height = { sm: 18, md: 24, lg: 32, xl: 46, "2xl": 64 }[size];
-  // Original image is ~1000x340 (aspect ~2.94). With tagline ratio ~2.94, without ~3.9.
-  const aspect = tagline ? 2.94 : 3.9;
-  const width = Math.round(height * aspect);
-  return (
-    <span
-      className={`inline-block ${className ?? ""}`}
-      style={{ width, height, lineHeight: 0 }}
-    >
+  // Official custom-drawn ZANTRO wordmark (image asset).
+  // Image intrinsic ratio ~ 1000 x 340 (≈2.94:1) and contains "ZANTRO" on top
+  // with "DIGITAL MARKETPLACE" tagline below (tagline occupies the bottom ~28%).
+  // When tagline=false, clip the bottom off via an overflow wrapper.
+  const IMG_RATIO = 1000 / 340;
+  const LETTERS_RATIO = 1000 / 245; // approx area covering only ZANTRO letters
+
+  // Heights are tuned for "ZANTRO letters" visual size (without tagline).
+  const letterH = { sm: 16, md: 22, lg: 30, xl: 44, "2xl": 60 }[size];
+
+  if (tagline) {
+    const w = Math.round(letterH * IMG_RATIO * 1.35);
+    const h = Math.round(w / IMG_RATIO);
+    return (
       <img
         src={wordmarkAsset.url}
         alt="ZANTRO — Digital Marketplace"
+        width={w}
+        height={h}
+        className={className}
         style={{
-          width,
-          height: tagline ? height : Math.round(height * 2.94 / aspect * (2.94 / 2.94)),
+          width: w,
+          height: h,
           display: "block",
-          objectFit: "cover",
-          objectPosition: "top",
           filter:
-            "drop-shadow(0 0 12px oklch(0.72 0.24 245 / 55%)) drop-shadow(0 0 28px oklch(0.68 0.26 295 / 35%))",
+            "drop-shadow(0 0 14px oklch(0.72 0.24 245 / 55%)) drop-shadow(0 0 32px oklch(0.68 0.26 295 / 35%))",
         }}
-        // If tagline=false we render only the top ~70% of the image (the ZANTRO letters)
-        // by clipping with a fixed aspect container.
+      />
+    );
+  }
+
+  // No tagline: clip image so only the ZANTRO letters show.
+  const w = Math.round(letterH * LETTERS_RATIO);
+  const fullImgH = Math.round(w / IMG_RATIO);
+  return (
+    <span
+      className={`inline-block overflow-hidden ${className ?? ""}`}
+      style={{ width: w, height: letterH, lineHeight: 0 }}
+      aria-label="ZANTRO"
+      role="img"
+    >
+      <img
+        src={wordmarkAsset.url}
+        alt=""
+        style={{
+          width: w,
+          height: fullImgH,
+          display: "block",
+          filter:
+            "drop-shadow(0 0 10px oklch(0.72 0.24 245 / 55%)) drop-shadow(0 0 22px oklch(0.68 0.26 295 / 35%))",
+        }}
       />
     </span>
   );
