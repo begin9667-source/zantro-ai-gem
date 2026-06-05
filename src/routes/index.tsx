@@ -14,6 +14,7 @@ import {
   CreditCard,
   Zap,
   Lock,
+  type LucideIcon,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -71,7 +72,7 @@ function HomePage() {
       ? "အရည်အသွေးမြင့် Digital Products များ၊ အသုံးဝင်သော Tools များ၊ အလုပ်အကိုင်လွယ်ကူပြီး မြှင့်တင်ပေးသော Templates များနှင့် တန်ဖိုးရှိသော Knowledge များစွာကို ZANTRO တစ်နေရာတည်းတွင် ဝယ်ယူနိုင်ပါပြီ။"
       : "Premium digital products, powerful tools, productivity-boosting templates and valuable knowledge — all in one ZANTRO ecosystem.";
 
-  const featureCards: { icon: typeof Sparkles; label_my: string; label_en: string }[] = [
+  const featureCards: { icon: LucideIcon; label_my: string; label_en: string }[] = [
     { icon: Sparkles, label_my: "ခေတ်မီဈေးကွက်", label_en: "Modern marketplace" },
     { icon: Boxes, label_my: "ထုတ်ကုန်စုံလင်", label_en: "Wide selection" },
     { icon: ShieldCheck, label_my: "ယုံကြည်စိတ်ချ", label_en: "Trusted" },
@@ -79,7 +80,7 @@ function HomePage() {
     { icon: Zap, label_my: "ချက်ချင်းရယူ", label_en: "Instant delivery" },
   ];
 
-  const trustCards: { icon: typeof Sparkles; label_my: string; label_en: string }[] = [
+  const trustCards: { icon: LucideIcon; label_my: string; label_en: string }[] = [
     { icon: Boxes, label_my: "ထုတ်ကုန်စုံလင်", label_en: "Wide selection" },
     { icon: ShieldCheck, label_my: "ယုံကြည်စိတ်ချ", label_en: "Trusted" },
     { icon: CreditCard, label_my: "ပေးချေလွယ်ကူ", label_en: "Easy payments" },
