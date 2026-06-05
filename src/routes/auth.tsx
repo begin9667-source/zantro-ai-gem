@@ -176,9 +176,9 @@ function AuthPage() {
             { label: lang === "my" ? "Contact" : "Contact", to: "/contact" },
             { label: lang === "my" ? "About ZANTRO" : "About", to: "/about" },
           ].map((l) => (
-            <Link key={l.to} to={l.to} className="hover:text-foreground transition">
+            <a key={l.to} href={l.to} className="hover:text-foreground transition">
               {l.label}
-            </Link>
+            </a>
           ))}
         </div>
       </div>
