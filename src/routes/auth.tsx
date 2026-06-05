@@ -76,10 +76,10 @@ function AuthPage() {
       <div className="ambient-orb" style={{ width: 260, height: 260, bottom: -80, right: 20, background: "var(--primary)", opacity: 0.35 }} />
 
       <div className="flex-1 flex flex-col justify-center px-6 py-10 max-w-md mx-auto w-full relative z-10">
-        {/* Brand */}
-        <div className="flex flex-col items-center text-center mb-8">
+        {/* Brand lockup */}
+        <div className="flex flex-col items-center justify-center text-center mb-10 w-full">
           <ZantroLogo size="xl" glow />
-          <div className="mt-4">
+          <div className="mt-5 flex flex-col items-center">
             <ZantroWordmark size="xl" tagline />
           </div>
         </div>
