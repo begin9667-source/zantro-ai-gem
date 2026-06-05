@@ -225,10 +225,12 @@
   }
   .logo-bright {
     filter:
-      brightness(1.18)
-      saturate(1.25)
-      drop-shadow(0 0 10px oklch(0.78 0.22 305 / 55%))
-      drop-shadow(0 0 22px oklch(0.72 0.24 245 / 35%));
+      brightness(1.35)
+      saturate(1.55)
+      contrast(1.12)
+      drop-shadow(0 0 14px oklch(0.86 0.18 200 / 75%))
+      drop-shadow(0 0 28px oklch(0.72 0.24 245 / 55%))
+      drop-shadow(0 0 44px oklch(0.68 0.26 295 / 35%));
   }
   .glow-pulse-strong { animation: glow-pulse-strong 2.8s ease-in-out infinite; }
   @keyframes glow-pulse-strong {

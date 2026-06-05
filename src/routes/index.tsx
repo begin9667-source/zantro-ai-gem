@@ -108,11 +108,12 @@ function HomePage() {
             className="mt-5 text-[30px] leading-[1.05] tracking-[0.06em] uppercase"
             style={{
               fontFamily: "var(--font-hero)",
-              background: "linear-gradient(135deg, oklch(0.86 0.18 200), oklch(0.72 0.24 245) 40%, oklch(0.68 0.26 295) 70%, oklch(0.72 0.3 340))",
+              background:
+                "linear-gradient(135deg, oklch(0.58 0.22 245) 0%, oklch(0.46 0.24 270) 45%, oklch(0.42 0.26 295) 75%, oklch(0.50 0.26 320) 100%)",
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
               color: "transparent",
-              textShadow: "0 0 32px oklch(0.72 0.24 245 / 25%)",
+              textShadow: "0 0 28px oklch(0.72 0.24 245 / 35%), 0 2px 0 oklch(0 0 0 / 25%)",
             }}
           >
             Digital

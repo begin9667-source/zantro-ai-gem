@@ -2,7 +2,7 @@ import logoGlobe from "@/assets/zantro-globe.png";
 import wordmarkAsset from "@/assets/zantro-wordmark.png.asset.json";
 
 type Size = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
-const sizes: Record<Size, number> = { xs: 30, sm: 42, md: 56, lg: 78, xl: 132, "2xl": 184 };
+const sizes: Record<Size, number> = { xs: 32, sm: 46, md: 62, lg: 88, xl: 148, "2xl": 200 };
 
 export function ZantroLogo({
   size = "md",
@@ -51,7 +51,8 @@ export function ZantroWordmark({
   const cropH = tagline ? BBOX.h : Math.round(BBOX.h * 0.72);
   const ratio = BBOX.w / cropH;
 
-  const displayH = { sm: 22, md: 30, lg: 38, xl: 54, "2xl": 72 }[size];
+  // Reduced ~30% from previous heights so the entire wordmark fits without crop/overflow.
+  const displayH = { sm: 16, md: 21, lg: 27, xl: 38, "2xl": 50 }[size];
   const displayW = Math.round(displayH * ratio);
   const scale = displayH / cropH;
   const fullW = Math.round(SRC * scale);
@@ -75,8 +76,8 @@ export function ZantroWordmark({
           maxWidth: "none",
           display: "block",
           transform: `translate(${offsetX}px, ${offsetY}px)`,
-          filter:
-            "drop-shadow(0 0 12px oklch(0.72 0.24 245 / 45%)) drop-shadow(0 0 26px oklch(0.68 0.26 295 / 30%))",
+        filter:
+            "drop-shadow(0 0 10px oklch(0.72 0.24 245 / 55%)) drop-shadow(0 0 22px oklch(0.68 0.26 295 / 40%))",
         }}
       />
     </span>

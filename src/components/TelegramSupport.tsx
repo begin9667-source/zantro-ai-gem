@@ -1,9 +1,7 @@
 import { MessageCircle } from "lucide-react";
 
-// Telegram Admin ID: 8160788482
-const TELEGRAM_ADMIN_URL = "https://t.me/+8160788482";
-// Public direct link works if the admin has a username configured later; for now
-// fallback to the tg:// protocol that opens a chat by user id when available.
+// Direct link to the official ZANTRO support Telegram account.
+const TELEGRAM_ADMIN_URL = "https://t.me/ZantroDigitalMarket";
 
 export function TelegramSupport() {
   return (
@@ -21,7 +19,6 @@ export function TelegramSupport() {
       }}
     >
       <MessageCircle className="size-6 text-white" strokeWidth={2.2} fill="rgba(255,255,255,0.15)" />
-      <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-success ring-2 ring-background" />
     </a>
   );
 }
