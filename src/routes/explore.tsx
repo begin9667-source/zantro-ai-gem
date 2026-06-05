@@ -117,7 +117,7 @@ function Explore() {
         // Direct public_id match has priority
         const looksLikeId = /^[A-Za-z]{2}-?\d+$/.test(q.trim());
         if (looksLikeId) {
-          const norm = q.trim().toUpperCase().replace(/^([A-Z]{2})-?(\d+)$/, (_, p, n) => `${p}-${n.padStart(4, "0")}`);
+          const norm = q.trim().toUpperCase().replace(/^([A-Z]{2})-?(\d+)$/, (_m: string, p: string, n: string) => `${p}-${n.padStart(4, "0")}`);
           query = query.eq("public_id", norm);
         } else {
           query = query.or(`name_en.ilike.%${q}%,name_my.ilike.%${q}%`);
