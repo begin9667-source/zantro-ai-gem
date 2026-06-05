@@ -1,5 +1,5 @@
 import logoGlobe from "@/assets/zantro-globe.png";
-import wordmarkAsset from "@/assets/zantro-wordmark.jpeg.asset.json";
+import wordmarkAsset from "@/assets/zantro-wordmark.png.asset.json";
 
 type Size = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 const sizes: Record<Size, number> = { xs: 30, sm: 42, md: 56, lg: 78, xl: 132, "2xl": 184 };
@@ -40,56 +40,43 @@ export function ZantroWordmark({
   className?: string;
   tagline?: boolean;
 }) {
-  // Official custom-drawn ZANTRO wordmark (image asset).
-  // Image intrinsic ratio ~ 1000 x 340 (≈2.94:1) and contains "ZANTRO" on top
-  // with "DIGITAL MARKETPLACE" tagline below (tagline occupies the bottom ~28%).
-  // When tagline=false, clip the bottom off via an overflow wrapper.
-  const IMG_RATIO = 1000 / 340;
-  const LETTERS_RATIO = 1000 / 245; // approx area covering only ZANTRO letters
+  // Official ZANTRO wordmark — uploaded PNG (transparent background).
+  // Source PNG is 1005x1005 with the wordmark + "DIGITAL MARKETPLACE"
+  // tagline occupying bbox x:201-804 y:444-562 (≈603x118, ratio ≈5.11:1).
+  // We crop to that bbox via a sized window + scaled, positioned image so
+  // the artwork sits flush without surrounding whitespace.
+  const SRC = 1005;
+  const BBOX = { x: 201, y: 444, w: 603, h: 118 };
+  // For tagline=false, clip lower ~28% (tagline strip) by tightening height.
+  const cropH = tagline ? BBOX.h : Math.round(BBOX.h * 0.72);
+  const ratio = BBOX.w / cropH;
 
-  // Heights are tuned for "ZANTRO letters" visual size (without tagline).
-  const letterH = { sm: 16, md: 22, lg: 30, xl: 44, "2xl": 60 }[size];
+  const displayH = { sm: 22, md: 30, lg: 38, xl: 54, "2xl": 72 }[size];
+  const displayW = Math.round(displayH * ratio);
+  const scale = displayH / cropH;
+  const fullW = Math.round(SRC * scale);
+  const offsetX = -Math.round(BBOX.x * scale);
+  const offsetY = -Math.round(BBOX.y * scale);
 
-  if (tagline) {
-    const w = Math.round(letterH * IMG_RATIO * 1.35);
-    const h = Math.round(w / IMG_RATIO);
-    return (
-      <img
-        src={wordmarkAsset.url}
-        alt="ZANTRO — Digital Marketplace"
-        width={w}
-        height={h}
-        className={className}
-        style={{
-          width: w,
-          height: h,
-          display: "block",
-          filter:
-            "drop-shadow(0 0 14px oklch(0.72 0.24 245 / 55%)) drop-shadow(0 0 32px oklch(0.68 0.26 295 / 35%))",
-        }}
-      />
-    );
-  }
-
-  // No tagline: clip image so only the ZANTRO letters show.
-  const w = Math.round(letterH * LETTERS_RATIO);
-  const fullImgH = Math.round(w / IMG_RATIO);
   return (
     <span
       className={`inline-block overflow-hidden ${className ?? ""}`}
-      style={{ width: w, height: letterH, lineHeight: 0 }}
-      aria-label="ZANTRO"
+      style={{ width: displayW, height: displayH, lineHeight: 0 }}
+      aria-label={tagline ? "ZANTRO — Digital Marketplace" : "ZANTRO"}
       role="img"
     >
       <img
         src={wordmarkAsset.url}
         alt=""
+        draggable={false}
         style={{
-          width: w,
-          height: fullImgH,
+          width: fullW,
+          height: "auto",
+          maxWidth: "none",
           display: "block",
+          transform: `translate(${offsetX}px, ${offsetY}px)`,
           filter:
-            "drop-shadow(0 0 10px oklch(0.72 0.24 245 / 55%)) drop-shadow(0 0 22px oklch(0.68 0.26 295 / 35%))",
+            "drop-shadow(0 0 12px oklch(0.72 0.24 245 / 45%)) drop-shadow(0 0 26px oklch(0.68 0.26 295 / 30%))",
         }}
       />
     </span>
