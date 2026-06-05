@@ -40,8 +40,13 @@ function CategoryPage() {
   return (
     <AppShell>
       <Header />
-      <div className="px-4 pb-4">
-        <Link to="/explore" className="inline-flex items-center gap-1 text-xs text-muted-foreground"><ChevronLeft className="size-3" /> {t.explore}</Link>
+      <div className="px-4 pt-2 pb-4">
+        <Link
+          to="/explore"
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full surface text-[13px] font-semibold text-foreground hover:border-electric/40 transition"
+        >
+          <ChevronLeft className="size-4" strokeWidth={2.4} /> {lang === "my" ? "နောက်ပြန်" : "Back"}
+        </Link>
         {cat.data && (
           <div className="mt-3 glass-strong rounded-3xl p-5">
             <div className="text-3xl">{cat.data.icon}</div>

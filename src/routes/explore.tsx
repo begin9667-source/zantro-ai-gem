@@ -144,15 +144,7 @@ function Explore() {
     return (
       <AppShell>
         <Header title={lang === "my" ? "ရောင်းအားအများဆုံး ထုတ်ကုန်များ" : "Best Selling Products"} showSearch={false} />
-        <div className="px-5 pt-4 pb-2 flex items-center gap-2">
-          <Trophy className="size-5 text-gold" strokeWidth={2.2} />
-          <p className="text-[12px] text-muted-foreground">
-            {lang === "my"
-              ? "ထိပ်တန်း ၃၀ ထုတ်ကုန်များ — Rank 1-6 မှာ ၄-၅ ရက်တစ်ကြိမ်၊ ၇-၃၀ မှာ နေ့စဉ်ပြောင်းပါသည်။"
-              : "Top 30 products — ranks 1-6 rotate every 4-5 days, ranks 7-30 rotate daily."}
-          </p>
-        </div>
-        <div className="px-4 pb-8 grid grid-cols-2 gap-3">
+        <div className="px-4 pt-4 pb-8 grid grid-cols-2 gap-3">
           {bestPool.isLoading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-64 rounded-3xl bg-card animate-pulse" />)}
           {bestList.map((p, i) => (
             <div key={p.slug} className="relative">
@@ -185,13 +177,7 @@ function Explore() {
     return (
       <AppShell>
         <Header title={lang === "my" ? "ထုတ်ကုန်သစ်များ" : "New Products"} showSearch={false} />
-        <div className="px-5 pt-4 pb-2 flex items-center gap-2">
-          <Sparkles className="size-5 text-cyan" strokeWidth={2.2} />
-          <p className="text-[12px] text-muted-foreground">
-            {lang === "my" ? "အသစ်ဆုံး ၃၀ ထုတ်ကုန်များ — ထုတ်ကုန်အသစ်တင်တိုင်း ထိပ်ဆုံးတွင် ပြသပါမည်။" : "Newest 30 — fresh products always at the top."}
-          </p>
-        </div>
-        <div className="px-4 pb-8 grid grid-cols-2 gap-3">
+        <div className="px-4 pt-4 pb-8 grid grid-cols-2 gap-3">
           {newPool.isLoading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-64 rounded-3xl bg-card animate-pulse" />)}
           {(newPool.data ?? []).map((p) => <ProductCard key={p.slug} p={p} />)}
           {!newPool.isLoading && (newPool.data ?? []).length === 0 && (

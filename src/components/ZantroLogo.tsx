@@ -1,7 +1,7 @@
 import logoGlobe from "@/assets/zantro-globe.png";
 
 type Size = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
-const sizes: Record<Size, number> = { xs: 26, sm: 34, md: 46, lg: 64, xl: 110, "2xl": 160 };
+const sizes: Record<Size, number> = { xs: 30, sm: 42, md: 56, lg: 78, xl: 132, "2xl": 184 };
 
 export function ZantroLogo({
   size = "md",
@@ -19,8 +19,13 @@ export function ZantroLogo({
       alt="ZANTRO"
       width={px}
       height={px}
-      className={`${glow ? "glow-pulse" : ""} ${className ?? ""}`}
-      style={{ width: px, height: px, objectFit: "contain", background: "transparent" }}
+      className={`logo-bright ${glow ? "glow-pulse-strong" : ""} ${className ?? ""}`}
+      style={{
+        width: px,
+        height: px,
+        objectFit: "contain",
+        background: "transparent",
+      }}
     />
   );
 }
@@ -34,29 +39,32 @@ export function ZantroWordmark({
   className?: string;
   tagline?: boolean;
 }) {
-  const fontSize = { sm: 16, md: 20, lg: 26, xl: 36, "2xl": 48 }[size];
-  const tagSize = { sm: 7, md: 8, lg: 10, xl: 12, "2xl": 14 }[size];
+  const fontSize = { sm: 15, md: 19, lg: 24, xl: 32, "2xl": 44 }[size];
+  const tagSize = { sm: 7, md: 8, lg: 9, xl: 11, "2xl": 13 }[size];
   return (
-    <span className={`inline-flex flex-col items-start leading-none ${className ?? ""}`}>
+    <span className={`inline-flex flex-col items-center leading-none ${className ?? ""}`}>
       <span
-        className="font-bold text-gradient-cosmic"
+        className="font-black text-gradient-cosmic"
         style={{
-          fontFamily: "var(--font-display)",
+          fontFamily: "var(--font-hero)",
           fontSize,
-          letterSpacing: "0.22em",
+          letterSpacing: "0.32em",
+          paddingLeft: "0.32em", // optical compensation so wordmark center aligns
           lineHeight: 1,
-          textShadow: "0 0 24px oklch(0.72 0.24 245 / 35%)",
+          textShadow:
+            "0 0 18px oklch(0.72 0.24 245 / 55%), 0 0 36px oklch(0.68 0.26 295 / 35%)",
         }}
       >
         ZANTRO
       </span>
       {tagline && (
         <span
-          className="mt-1.5 text-foreground/70 font-medium uppercase"
+          className="mt-2 text-foreground/85 font-semibold uppercase"
           style={{
             fontFamily: "var(--font-tech)",
             fontSize: tagSize,
-            letterSpacing: "0.42em",
+            letterSpacing: "0.5em",
+            paddingLeft: "0.5em",
           }}
         >
           Digital Marketplace
