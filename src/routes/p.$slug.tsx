@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n, pickLocalized } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { formatMMK } from "@/lib/format";
-import { ChevronLeft, Heart, Star, Download, Gem, Zap, ThumbsUp } from "lucide-react";
+import { ChevronLeft, Heart, Star, Download, Gem, Zap, ThumbsUp, Share2 } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 
 import { toast } from "sonner";
@@ -91,11 +91,39 @@ function ProductPage() {
   const hasDiscount = p.discount_price != null && p.discount_price < p.price;
   const final = p.discount_price ?? p.price;
 
+  const goBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
+    else nav({ to: "/" });
+  };
+
+  const onShare = async () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    try {
+      if (navigator.share) await navigator.share({ title: name, url });
+      else { await navigator.clipboard.writeText(url); toast.success(lang === "my" ? "Link ကို Copy ပြီးပါပြီ" : "Link copied"); }
+    } catch { /* dismissed */ }
+  };
+
   return (
     <AppShell>
       <Header />
-      <div className="px-4">
-        <Link to="/explore" className="inline-flex items-center gap-1 text-xs text-muted-foreground"><ChevronLeft className="size-3" /> {t.explore}</Link>
+      <div className="px-4 flex items-center justify-between gap-2">
+        <button
+          onClick={goBack}
+          className="h-10 pl-2 pr-3 inline-flex items-center gap-1.5 rounded-full surface shadow-glow hover:border-electric/40 active:scale-95 transition"
+          aria-label="Back"
+        >
+          <ChevronLeft className="size-5" strokeWidth={2.4} />
+          <span className="text-[13px] font-semibold">{lang === "my" ? "နောက်" : "Back"}</span>
+        </button>
+        <button
+          onClick={onShare}
+          className="h-10 px-3 inline-flex items-center gap-1.5 rounded-full surface hover:border-electric/40 active:scale-95 transition"
+          aria-label="Share"
+        >
+          <Share2 className="size-4" strokeWidth={2.2} />
+          <span className="text-[13px] font-semibold">{lang === "my" ? "မျှဝေ" : "Share"}</span>
+        </button>
       </div>
       <div className="px-4 mt-3">
         <div className="aspect-[4/3] rounded-3xl overflow-hidden glass-strong relative">

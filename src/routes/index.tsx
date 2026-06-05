@@ -109,11 +109,13 @@ function HomePage() {
             style={{
               fontFamily: "var(--font-hero)",
               background:
-                "linear-gradient(135deg, oklch(0.58 0.22 245) 0%, oklch(0.46 0.24 270) 45%, oklch(0.42 0.26 295) 75%, oklch(0.50 0.26 320) 100%)",
+                "linear-gradient(135deg, oklch(0.78 0.20 240) 0%, oklch(0.70 0.24 270) 40%, oklch(0.64 0.26 295) 70%, oklch(0.72 0.26 320) 100%)",
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
               color: "transparent",
-              textShadow: "0 0 28px oklch(0.72 0.24 245 / 35%), 0 2px 0 oklch(0 0 0 / 25%)",
+              textShadow:
+                "0 0 32px oklch(0.78 0.22 250 / 55%), 0 0 64px oklch(0.68 0.26 295 / 35%), 0 2px 0 oklch(0 0 0 / 40%)",
+              filter: "drop-shadow(0 2px 8px oklch(0.32 0.16 280 / 45%))",
             }}
           >
             Digital
@@ -147,7 +149,8 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Section 1 — Popular */}
+      {/* Section 1 — Popular (hide if empty) */}
+      {(popular.isLoading || (popular.data && popular.data.length > 0)) && (
       <section className="px-5 pt-8">
         <SectionHeader title={lang === "my" ? "ရေပန်းစားသော ထုတ်ကုန်များ" : "Popular products"} />
         <div className="grid grid-cols-2 gap-x-4 gap-y-6 mt-4">
@@ -171,8 +174,10 @@ function HomePage() {
           <ArrowRight className="size-4" strokeWidth={2.4} />
         </Link>
       </section>
+      )}
 
-      {/* Section 2 — New */}
+      {/* Section 2 — New (hide if empty) */}
+      {(newest.isLoading || (newest.data && newest.data.length > 0)) && (
       <section className="px-5 pt-10">
         <SectionHeader title={lang === "my" ? "ထုတ်ကုန်သစ်များ" : "New products"} />
         <div className="grid grid-cols-2 gap-x-4 gap-y-6 mt-4">
@@ -189,6 +194,7 @@ function HomePage() {
           <ArrowRight className="size-4" strokeWidth={2.4} />
         </Link>
       </section>
+      )}
 
       {/* Trust indicators (5) */}
       <section className="px-5 pt-12">
