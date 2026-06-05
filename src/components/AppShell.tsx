@@ -5,6 +5,16 @@ import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { TelegramSupport } from "@/components/TelegramSupport";
 
+// Public routes anyone can browse without signing in. Auth-gated routes
+// (favorites, orders, profile, wallet, checkout, etc.) handle their own
+// redirects internally.
+const PUBLIC_PREFIXES = ["/", "/explore", "/c/", "/p/", "/auth"];
+
+function isPublicPath(path: string) {
+  if (path === "/") return true;
+  return PUBLIC_PREFIXES.some((p) => p !== "/" && (path === p || path.startsWith(p + "/") || path.startsWith(p)));
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const nav = useNavigate();
@@ -12,12 +22,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (loading) return;
-    if (!user && !loc.pathname.startsWith("/auth")) {
+    if (!user && !isPublicPath(loc.pathname)) {
       nav({ to: "/auth", search: { redirect: loc.pathname } as never, replace: true });
     }
   }, [user, loading, loc.pathname, nav]);
 
-  if (loading || !user) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="size-10 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
