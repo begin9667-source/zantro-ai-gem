@@ -223,6 +223,28 @@
     0%, 100% { filter: drop-shadow(0 0 8px oklch(0.72 0.24 245 / 55%)); }
     50%      { filter: drop-shadow(0 0 18px oklch(0.68 0.26 295 / 75%)); }
   }
+  .logo-bright {
+    filter:
+      brightness(1.18)
+      saturate(1.25)
+      drop-shadow(0 0 10px oklch(0.78 0.22 305 / 55%))
+      drop-shadow(0 0 22px oklch(0.72 0.24 245 / 35%));
+  }
+  .glow-pulse-strong { animation: glow-pulse-strong 2.8s ease-in-out infinite; }
+  @keyframes glow-pulse-strong {
+    0%, 100% {
+      filter:
+        brightness(1.18) saturate(1.25)
+        drop-shadow(0 0 12px oklch(0.78 0.22 305 / 70%))
+        drop-shadow(0 0 28px oklch(0.72 0.24 245 / 45%));
+    }
+    50% {
+      filter:
+        brightness(1.28) saturate(1.35)
+        drop-shadow(0 0 22px oklch(0.78 0.22 305 / 90%))
+        drop-shadow(0 0 44px oklch(0.68 0.26 295 / 60%));
+    }
+  }
   .coin-spin { animation: coin-spin 7s linear infinite; }
   @keyframes coin-spin {
     0% { transform: rotateY(0deg); }
