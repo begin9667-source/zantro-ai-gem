@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
 });
 
 const PRODUCT_COLS =
-  "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(slug,name_my,name_en,icon)";
+  "id,slug,public_id,like_count,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,categories(slug,name_my,name_en,icon)";
 
 function HomePage() {
   const { lang } = useI18n();

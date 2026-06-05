@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n, pickLocalized } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { formatMMK } from "@/lib/format";
-import { ChevronLeft, Heart, Star, Download, Gem, Zap } from "lucide-react";
+import { ChevronLeft, Heart, Star, Download, Gem, Zap, ThumbsUp } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 
 import { toast } from "sonner";
@@ -40,6 +40,25 @@ function ProductPage() {
       const { data } = await supabase.from("favorites").select("id").eq("user_id", user!.id).eq("product_id", prod.data!.id).maybeSingle();
       return !!data;
     },
+  });
+
+  const liked = useQuery({
+    queryKey: ["like", prod.data?.id, user?.id],
+    enabled: !!user && !!prod.data?.id,
+    queryFn: async () => {
+      const { data } = await supabase.from("product_likes").select("id").eq("user_id", user!.id).eq("product_id", prod.data!.id).maybeSingle();
+      return !!data;
+    },
+  });
+
+  const toggleLike = useMutation({
+    mutationFn: async () => {
+      if (!user) { nav({ to: "/auth", search: { redirect: `/p/${slug}` } }); return; }
+      if (!prod.data?.id) return;
+      if (liked.data) await supabase.from("product_likes").delete().eq("user_id", user.id).eq("product_id", prod.data.id);
+      else await supabase.from("product_likes").insert({ user_id: user.id, product_id: prod.data.id });
+    },
+    onSuccess: () => { hapticLight(); qc.invalidateQueries({ queryKey: ["like", prod.data?.id] }); qc.invalidateQueries({ queryKey: ["product", slug] }); },
   });
 
   const reviews = useQuery({
@@ -90,9 +109,18 @@ function ProductPage() {
         {p.categories && (<Link to="/c/$slug" params={{ slug: p.categories.slug }} className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-primary font-bold"><CategoryIcon slug={p.categories.slug} className="size-3.5" strokeWidth={2.4} /> {pickLocalized(p.categories, "name", lang)}</Link>)}
 
         <h1 className="font-black text-2xl leading-tight">{name}</h1>
+        {p.public_id && (
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-foreground/85 surface px-2.5 py-1 rounded-full w-fit">
+            ID · {p.public_id}
+          </div>
+        )}
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           {p.rating_count > 0 && <span className="inline-flex items-center gap-1"><Star className="size-3 fill-gold text-gold" /> {p.rating_avg.toFixed(1)} ({p.rating_count})</span>}
           <span>· {p.sales_count} {t.sales}</span>
+          <button onClick={() => toggleLike.mutate()} className="inline-flex items-center gap-1 hover:text-foreground transition">
+            <ThumbsUp className={`size-3 ${liked.data ? "fill-electric text-electric" : ""}`} strokeWidth={2.2} />
+            <span className="font-semibold tabular-nums">{p.like_count ?? 0}</span>
+          </button>
           {p.version && <span>· v{p.version}</span>}
         </div>
         <div className="flex items-baseline gap-2">

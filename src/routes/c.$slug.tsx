@@ -27,7 +27,7 @@ function CategoryPage() {
       if (!cat.data?.id) return [];
       const { data } = await supabase
         .from("products")
-        .select("slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured")
+        .select("id,slug,public_id,like_count,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured")
         .eq("status", "published")
         .eq("category_id", cat.data.id)
         .order("sales_count", { ascending: false })

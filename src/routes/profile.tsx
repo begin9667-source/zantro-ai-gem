@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/use-auth";
 import { ZantroCoin } from "@/components/ZantroCoin";
 import {
   LogOut, Globe, Moon, Sun, Crown, ShoppingBag, Heart, Shield,
-  Send, Phone, Wallet, Users, Gift, CheckCircle2, AlertCircle,
+  Send, Phone, Wallet, Users, Gift, CheckCircle2, AlertCircle, Pencil, Settings as SettingsIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { ReactNode } from "react";
@@ -125,6 +125,11 @@ function ProfilePage() {
           <QuickLink to="/wallet" icon={<ZantroCoin size="sm" />} label="Wallet" />
           <QuickLink to="/referrals" icon={<Users className="size-5" strokeWidth={2.2} style={{ color: "var(--cyan)" }} />} label={lang === "my" ? "ဖိတ်" : "Refer"} />
           <QuickLink to="/rewards" icon={<Gift className="size-5" strokeWidth={2.2} style={{ color: "var(--magenta)" }} />} label={lang === "my" ? "ဆုလာဘ်" : "Rewards"} />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <QuickLink to="/profile/edit" icon={<Pencil className="size-5" strokeWidth={2.2} style={{ color: "var(--electric)" }} />} label={lang === "my" ? "ပြင်ဆင်" : "Edit profile"} />
+          <QuickLink to="/settings" icon={<SettingsIcon className="size-5" strokeWidth={2.2} style={{ color: "var(--cyan)" }} />} label={lang === "my" ? "ဆက်တင်" : "Settings"} />
         </div>
 
         {/* Telegram link */}

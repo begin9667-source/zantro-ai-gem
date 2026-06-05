@@ -75,7 +75,7 @@ function Explore() {
       const { data } = await supabase
         .from("products")
         .select(
-          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id",
+          "id,slug,public_id,like_count,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id",
         )
         .eq("status", "published")
         .order("sales_count", { ascending: false })
@@ -92,7 +92,7 @@ function Explore() {
       const { data } = await supabase
         .from("products")
         .select(
-          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id",
+          "id,slug,public_id,like_count,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id",
         )
         .eq("status", "published")
         .order("created_at", { ascending: false })
@@ -109,11 +109,20 @@ function Explore() {
       let query = supabase
         .from("products")
         .select(
-          "slug,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id",
+          "id,slug,public_id,like_count,name_my,name_en,short_description_my,short_description_en,thumbnail_url,price,discount_price,rating_avg,rating_count,is_featured,category_id",
         )
         .eq("status", "published");
       if (cat) query = query.eq("category_id", cat);
-      if (q) query = query.or(`name_en.ilike.%${q}%,name_my.ilike.%${q}%,tags.cs.{${q}}`);
+      if (q) {
+        // Direct public_id match has priority
+        const looksLikeId = /^[A-Za-z]{2}-?\d+$/.test(q.trim());
+        if (looksLikeId) {
+          const norm = q.trim().toUpperCase().replace(/^([A-Z]{2})-?(\d+)$/, (_m: string, p: string, n: string) => `${p}-${n.padStart(4, "0")}`);
+          query = query.eq("public_id", norm);
+        } else {
+          query = query.or(`name_en.ilike.%${q}%,name_my.ilike.%${q}%`);
+        }
+      }
       switch (sort) {
         case "best": query = query.order("sales_count", { ascending: false }); break;
         case "price_asc": query = query.order("price", { ascending: true }); break;
