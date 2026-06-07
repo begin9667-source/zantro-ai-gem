@@ -8,7 +8,7 @@ import { TelegramSupport } from "@/components/TelegramSupport";
 // Public routes anyone can browse without signing in. Auth-gated routes
 // (favorites, orders, profile, wallet, checkout, etc.) handle their own
 // redirects internally.
-const PUBLIC_PREFIXES = ["/", "/explore", "/c/", "/p/", "/auth"];
+const PUBLIC_PREFIXES = ["/", "/explore", "/c/", "/p/", "/auth", "/privacy", "/terms", "/about", "/contact", "/support"];
 
 function isPublicPath(path: string) {
   if (path === "/") return true;

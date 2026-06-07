@@ -12,6 +12,32 @@ import { ChevronLeft, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { uploadScreenshot } from "@/lib/uploads";
 
+/** Center-crop to square and resize to 512x512 JPEG (~0.9 quality). */
+async function cropResizeSquare(file: File, size = 512): Promise<File> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = reject;
+    i.src = dataUrl;
+  });
+  const side = Math.min(img.width, img.height);
+  const sx = (img.width - side) / 2;
+  const sy = (img.height - side) / 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+  const blob: Blob = await new Promise((res) => canvas.toBlob((b) => res(b!), "image/jpeg", 0.9));
+  return new File([blob], `avatar-${Date.now()}.jpg`, { type: "image/jpeg" });
+}
+
 export const Route = createFileRoute("/profile/edit")({
   head: () => ({ meta: [{ title: "Edit profile — ZANTRO" }] }),
   component: EditProfilePage,
@@ -53,11 +79,16 @@ function EditProfilePage() {
     const file = e.target.files?.[0];
     if (!file || !user) return;
     try {
-      // Re-use existing screenshots bucket helper (private bucket; URL won't render publicly).
-      // Avatars bucket exists but lacks RLS policies we can rely on without server-side checks; use signed URL.
-      const path = await uploadScreenshot(file, user.id);
+      if (file.size > 8 * 1024 * 1024) {
+        toast.error("Image must be under 8 MB");
+        return;
+      }
+      // Center-crop to square and resize to 512x512 for a clean, consistent avatar.
+      const processed = await cropResizeSquare(file, 512);
+      const path = await uploadScreenshot(processed, user.id);
       const { data } = await supabase.storage.from("screenshots").createSignedUrl(path, 60 * 60 * 24 * 365);
       if (data?.signedUrl) setAvatarUrl(data.signedUrl);
+      toast.success("Photo updated");
     } catch (err) {
       toast.error((err as Error).message);
     }
