@@ -1,0 +1,16 @@
+# Cloudflare Pages deployment config for ZANTRO Digital Marketplace
+# Deploy: npx wrangler pages deploy dist
+# Preview: npx wrangler pages dev dist
+
+name = "zantro-digital-marketplace"
+compatibility_date = "2026-06-07"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+# Environment variables must be set in the Cloudflare dashboard:
+#   - SUPABASE_URL
+#   - SUPABASE_PUBLISHABLE_KEY
+#   - SUPABASE_SERVICE_ROLE_KEY
+#   - LOVABLE_API_KEY
+#
+# Or in .dev.vars for local development (already gitignored).
