@@ -8,7 +8,6 @@ import { ZantroLogo, ZantroWordmark } from "@/components/ZantroLogo";
 import { useI18n } from "@/lib/i18n";
 import {
   ArrowRight,
-  Sparkles,
   Boxes,
   ShieldCheck,
   CreditCard,
