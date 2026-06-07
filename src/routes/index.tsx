@@ -72,14 +72,6 @@ function HomePage() {
       ? "အရည်အသွေးမြင့် Digital Products များ၊ အသုံးဝင်သော Tools များ၊ အလုပ်အကိုင်လွယ်ကူပြီး မြှင့်တင်ပေးသော Templates များနှင့် တန်ဖိုးရှိသော Knowledge များစွာကို ZANTRO တစ်နေရာတည်းတွင် ဝယ်ယူနိုင်ပါပြီ။"
       : "Premium digital products, powerful tools, productivity-boosting templates and valuable knowledge — all in one ZANTRO ecosystem.";
 
-  const featureCards: { icon: LucideIcon; label_my: string; label_en: string }[] = [
-    { icon: Sparkles, label_my: "ခေတ်မီဈေးကွက်", label_en: "Modern marketplace" },
-    { icon: Boxes, label_my: "ထုတ်ကုန်စုံလင်", label_en: "Wide selection" },
-    { icon: ShieldCheck, label_my: "ယုံကြည်စိတ်ချ", label_en: "Trusted" },
-    { icon: CreditCard, label_my: "ပေးချေလွယ်ကူ", label_en: "Easy payments" },
-    { icon: Zap, label_my: "ချက်ချင်းရယူ", label_en: "Instant delivery" },
-  ];
-
   const trustCards: { icon: LucideIcon; label_my: string; label_en: string }[] = [
     { icon: Boxes, label_my: "ထုတ်ကုန်စုံလင်", label_en: "Wide selection" },
     { icon: ShieldCheck, label_my: "ယုံကြည်စိတ်ချ", label_en: "Trusted" },
@@ -90,7 +82,7 @@ function HomePage() {
 
   return (
     <AppShell>
-      <Header showSearch />
+      <Header showSearch={false} />
 
       {/* HERO */}
       <section className="relative px-5 pt-6 pb-8 bg-hero overflow-hidden">
@@ -126,26 +118,6 @@ function HomePage() {
           <p className="mt-5 text-[13.5px] leading-[1.75] text-muted-foreground max-w-[44ch]">
             {heroDesc}
           </p>
-        </div>
-
-        {/* 5 premium feature cards */}
-        <div className="mt-7 grid grid-cols-5 gap-2">
-          {featureCards.map(({ icon: Icon, label_my, label_en }) => (
-            <div
-              key={label_en}
-              className="surface rounded-2xl p-2 flex flex-col items-center gap-1.5 text-center hover:border-electric/40 transition"
-            >
-              <span
-                className="size-9 rounded-xl flex items-center justify-center shadow-glow"
-                style={{ background: "var(--gradient-cosmic)" }}
-              >
-                <Icon className="size-[16px] text-white" strokeWidth={2.2} />
-              </span>
-              <span className="text-[9.5px] leading-tight font-medium text-foreground/85">
-                {lang === "my" ? label_my : label_en}
-              </span>
-            </div>
-          ))}
         </div>
       </section>
 
