@@ -16,7 +16,6 @@ import {
   Megaphone,
   TrendingUp,
   Banknote,
-  BookOpen,
   Zap,
   PenSquare,
   Wrench,
