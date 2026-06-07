@@ -61,6 +61,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "ZANTRO — Digital Marketplaces" },
       { property: "og:description", content: "Premium digital products, software, templates, prompts, courses and digital assets in one cosmic ecosystem." },
       { property: "og:type", content: "website" },
+      { name: "twitter:title", content: "ZANTRO — Digital Marketplaces" },
+      { name: "twitter:description", content: "Premium digital products, software, templates, prompts, courses and digital assets in one cosmic ecosystem." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/93eff29f-9ac0-435a-b954-4d524b526d9d/id-preview-788a9874--664cc77e-10e4-4c58-86e8-ec211a3dac8d.lovable.app-1780661904394.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/93eff29f-9ac0-435a-b954-4d524b526d9d/id-preview-788a9874--664cc77e-10e4-4c58-86e8-ec211a3dac8d.lovable.app-1780661904394.png" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
