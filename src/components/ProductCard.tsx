@@ -79,11 +79,6 @@ export function ProductCard({ p, size = "md" }: { p: ProductCardData; size?: "sm
               <CategoryIcon slug={p.category?.slug ?? null} className="size-8" strokeWidth={1.5} />
             </div>
           )}
-          {p.public_id && (
-            <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-background/85 backdrop-blur text-[10px] font-bold tracking-wider text-foreground border border-border/60">
-              {p.public_id}
-            </span>
-          )}
           {p.id && (
             <button
               type="button"

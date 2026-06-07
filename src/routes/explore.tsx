@@ -235,7 +235,7 @@ function Explore() {
   // ====== DEFAULT EXPLORE ======
   return (
     <AppShell>
-      <Header title={t.explore} />
+      <Header title={t.explore} showSearch={false} />
       <div className="px-4 pt-2 sticky top-0 z-30 bg-background/80 backdrop-blur-lg pb-3">
         <div className="relative">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />

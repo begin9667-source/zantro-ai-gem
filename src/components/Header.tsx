@@ -1,12 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, Search, Globe } from "lucide-react";
+import { Bell, Search, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { ZantroLogo, ZantroWordmark } from "@/components/ZantroLogo";
-import { ZantroCoin } from "@/components/ZantroCoin";
 
 export function Header({
   title,
@@ -19,7 +18,7 @@ export function Header({
   compact?: boolean;
   showSearch?: boolean;
 }) {
-  const { lang, setLang } = useI18n();
+  const { lang } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -38,20 +37,6 @@ export function Header({
   });
   const unreadCount = unread.data ?? 0;
 
-  const wallet = useQuery({
-    queryKey: ["wallet-balance", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("coin_wallets")
-        .select("balance")
-        .eq("user_id", user!.id)
-        .maybeSingle();
-      return data?.balance ?? 0;
-    },
-    refetchInterval: 30_000,
-  });
-
   return (
     <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border/60">
       <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-3">
@@ -69,25 +54,15 @@ export function Header({
           )}
         </Link>
         <div className="flex items-center gap-1">
-          {user && (
-            <Link
-              to="/wallet"
-              className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-full surface hover:border-electric/40 transition"
-              aria-label="ZANTRO Coin wallet"
-            >
-              <ZantroCoin size="xs" />
-              <span className="text-[12px] font-bold text-foreground tabular-nums">
-                {(wallet.data ?? 0).toLocaleString()}
-              </span>
-            </Link>
-          )}
-          <button
-            onClick={() => setLang(lang === "my" ? "en" : "my")}
+          <a
+            href="https://t.me/ZantroDigitalMarket"
+            target="_blank"
+            rel="noopener noreferrer"
             className="size-9 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition"
-            aria-label="Toggle language"
+            aria-label="Chat support"
           >
-            <Globe className="size-[18px]" strokeWidth={1.75} />
-          </button>
+            <MessageCircle className="size-[18px]" strokeWidth={1.75} />
+          </a>
           <Link
             to="/notifications"
             className="size-9 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition relative"
