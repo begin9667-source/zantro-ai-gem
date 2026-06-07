@@ -49,6 +49,9 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [captcha, setCaptcha] = useState(makeCaptcha);
+  const [captchaInput, setCaptchaInput] = useState("");
 
   useEffect(() => {
     if (user) nav({ to: (redirect as "/") ?? "/", replace: true });
@@ -56,9 +59,24 @@ function AuthPage() {
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     try {
       if (mode === "signup") {
+        const parsed = signupSchema.safeParse({ name, email, password });
+        if (!parsed.success) {
+          toast.error(parsed.error.issues[0].message);
+          return;
+        }
+        if (!agreeTerms) {
+          toast.error(lang === "my" ? "စည်းကမ်းချက်များကို သဘောတူရန် လိုအပ်ပါသည်" : "Please agree to the Terms and Privacy Policy");
+          return;
+        }
+        if (Number(captchaInput) !== captcha.answer) {
+          toast.error(lang === "my" ? "Captcha မှားနေပါသည်" : "Captcha answer is incorrect");
+          setCaptcha(makeCaptcha());
+          setCaptchaInput("");
+          return;
+        }
+        setLoading(true);
         const { error } = await supabase.auth.signUp({
           email, password,
           options: { emailRedirectTo: `${window.location.origin}/`, data: { display_name: name || email.split("@")[0] } },
@@ -66,6 +84,7 @@ function AuthPage() {
         if (error) throw error;
         toast.success(lang === "my" ? "အကောင့်တည်ဆောက်ပြီးပါပြီ" : "Account created");
       } else {
+        setLoading(true);
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success(lang === "my" ? "ဝင်ရောက်အောင်မြင်ပါသည်" : "Signed in");
@@ -140,6 +159,21 @@ function AuthPage() {
                 <LogIn className="size-4" strokeWidth={2.4} />
                 {lang === "my" ? "လက်ရှိအကောင့်ဖြင့်ဝင်ရန်" : "Sign in to existing account"}
               </button>
+
+              <a
+                href="https://t.me/ZantroDigitalMarket"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full h-12 rounded-xl bg-[#229ED9] text-white font-semibold text-[14px] flex items-center justify-center gap-2 active:scale-[0.98] transition"
+              >
+                <MessageCircle className="size-4" strokeWidth={2.4} />
+                {lang === "my" ? "Telegram ဖြင့်ဆက်လုပ်ရန်" : "Continue with Telegram"}
+              </a>
+              <p className="text-center text-[10.5px] text-muted-foreground pt-1">
+                {lang === "my"
+                  ? "ဖုန်းနံပါတ်ဖြင့်ဝင်ရောက်ခြင်းကို မကြာမီ ထည့်သွင်းပါမည်။"
+                  : "Phone number sign-in is coming soon."}
+              </p>
             </div>
           )}
 
@@ -163,7 +197,7 @@ function AuthPage() {
               {mode === "signup" && (
                 <div>
                   <Label>{lang === "my" ? "နာမည်" : "Display name"}</Label>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ko Min" />
+                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ko Min" maxLength={50} />
                 </div>
               )}
               <div>
@@ -172,8 +206,62 @@ function AuthPage() {
               </div>
               <div>
                 <Label>{lang === "my" ? "လျှို့ဝှက်နံပါတ်" : "Password"}</Label>
-                <Input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+                <Input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 chars, letters + numbers" />
               </div>
+              {mode === "signup" && (
+                <>
+                  <div className="surface rounded-xl p-3 flex items-center gap-3">
+                    <div className="flex-1">
+                      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+                        {lang === "my" ? "လူသား စစ်ဆေး" : "Human check"}
+                      </div>
+                      <div className="text-[15px] font-bold">
+                        {captcha.a} + {captcha.b} = ?
+                      </div>
+                    </div>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      value={captchaInput}
+                      onChange={(e) => setCaptchaInput(e.target.value)}
+                      className="w-16 h-10 text-center"
+                      placeholder="?"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCaptcha(makeCaptcha());
+                        setCaptchaInput("");
+                      }}
+                      className="size-9 rounded-lg surface flex items-center justify-center hover:border-electric/40 transition"
+                      aria-label="New captcha"
+                    >
+                      <RefreshCw className="size-4" />
+                    </button>
+                  </div>
+                  <label className="flex items-start gap-2 cursor-pointer text-[12px] leading-snug">
+                    <input
+                      type="checkbox"
+                      checked={agreeTerms}
+                      onChange={(e) => setAgreeTerms(e.target.checked)}
+                      className="mt-0.5 size-4 accent-[var(--electric)]"
+                      required
+                    />
+                    <span className="text-muted-foreground">
+                      {lang === "my" ? "ZANTRO ၏ " : "I agree to ZANTRO's "}
+                      <a href="/terms" className="text-electric underline">
+                        {lang === "my" ? "စည်းကမ်းချက်များ" : "Terms"}
+                      </a>
+                      {lang === "my" ? " နှင့် " : " and "}
+                      <a href="/privacy" className="text-electric underline">
+                        {lang === "my" ? "ကိုယ်ရေးကိုယ်တာမူဝါဒ" : "Privacy Policy"}
+                      </a>
+                      {lang === "my" ? " ကို သဘောတူပါသည်။" : "."}
+                    </span>
+                  </label>
+                </>
+              )}
               <Button type="submit" disabled={loading} className="w-full h-12 bg-cosmic shadow-glow text-white" size="lg">
                 <Mail className="size-4 mr-2" />
                 {loading ? (lang === "my" ? "ဖွင့်နေသည်..." : "Loading...") : mode === "signin"
