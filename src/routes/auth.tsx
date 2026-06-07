@@ -10,7 +10,7 @@ import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/use-auth";
 import { ZantroLogo, ZantroWordmark } from "@/components/ZantroLogo";
-import { Mail, LogIn, UserPlus } from "lucide-react";
+import { Mail, LogIn, UserPlus, MessageCircle, RefreshCw } from "lucide-react";
 
 const search = z.object({ redirect: z.string().optional() });
 
@@ -21,6 +21,23 @@ export const Route = createFileRoute("/auth")({
 });
 
 type Mode = "menu" | "signin" | "signup";
+
+const signupSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(50, "Name too long"),
+  email: z.string().trim().email("Enter a valid email").max(255),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(72, "Password too long")
+    .regex(/[A-Za-z]/, "Password must contain a letter")
+    .regex(/[0-9]/, "Password must contain a number"),
+});
+
+function makeCaptcha() {
+  const a = Math.floor(Math.random() * 9) + 1;
+  const b = Math.floor(Math.random() * 9) + 1;
+  return { a, b, answer: a + b };
+}
 
 function AuthPage() {
   const { lang } = useI18n();
