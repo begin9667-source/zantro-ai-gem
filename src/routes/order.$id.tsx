@@ -71,7 +71,6 @@ function OrderPage() {
         paid_at: new Date().toISOString(),
       }).select().single();
       if (error) throw error;
-      await supabase.from("orders").update({ status: "verifying" }).eq("id", id);
       qc.invalidateQueries({ queryKey: ["order", id] });
       toast.info(t.verifying);
       const verdict = await verifyFn({ data: {

@@ -22,6 +22,8 @@ export const verifyPaymentScreenshot = createServerFn({ method: "POST" })
     const { data: order } = await supabase.from("orders").select("*").eq("id", data.order_id).maybeSingle();
     if (!order || order.user_id !== userId) throw new Error("Order not found");
 
+    await supabaseAdmin.from("orders").update({ status: "verifying" }).eq("id", data.order_id);
+
     const { data: signed, error: signErr } = await supabaseAdmin.storage
       .from("screenshots")
       .createSignedUrl(data.screenshot_path, 600);

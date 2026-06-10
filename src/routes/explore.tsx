@@ -120,7 +120,8 @@ function Explore() {
           const norm = q.trim().toUpperCase().replace(/^([A-Z]{2})-?(\d+)$/, (_m: string, p: string, n: string) => `${p}-${n.padStart(4, "0")}`);
           query = query.eq("public_id", norm);
         } else {
-          query = query.or(`name_en.ilike.%${q}%,name_my.ilike.%${q}%`);
+          const safeQ = q.replace(/[,()\\]/g, "");
+          query = query.or(`name_en.ilike.%${safeQ}%,name_my.ilike.%${safeQ}%`);
         }
       }
       switch (sort) {
